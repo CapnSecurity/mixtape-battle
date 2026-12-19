@@ -25,11 +25,6 @@ function getTitleVariations(title: string): string[] {
     variations.push(title.replace(/'/g, ''));
   }
   
-  // Try with/without contractions
-  if (title.includes("'")) {
-    variations.push(title.replace("'", ''));
-  }
-  
   return variations;
 }
 
