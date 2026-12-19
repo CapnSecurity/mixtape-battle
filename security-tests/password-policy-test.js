@@ -6,7 +6,7 @@
 const BASE_URL = 'http://localhost:3000';
 
 // Test cases
-const passwordTests = [
+const policyCases = [
   {
     name: 'Too short (7 chars)',
     password: 'Pass1!a',
@@ -62,12 +62,11 @@ async function testPasswordPolicy() {
     tests: []
   };
 
-  for (const test of passwordTests) {
+  for (const test of policyCases) {
     const testEmail = `test-${Date.now()}-${Math.random().toString(36).substring(7)}@example.com`;
     
     try {
       console.log(`\n🧪 Testing: ${test.name}`);
-      console.log(`   Password: "${test.password}"`);
       
       const response = await fetch(`${BASE_URL}/api/auth/signup`, {
         method: 'POST',
@@ -82,7 +81,6 @@ async function testPasswordPolicy() {
       
       const testResult = {
         name: test.name,
-        password: test.password,
         expectedToFail: test.shouldFail,
         actuallyFailed: response.status !== 200,
         responseStatus: response.status,
