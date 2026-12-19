@@ -1,157 +1,83 @@
-# CI/CD Workflow Documentation
+# CI/CD
 
-## Overview
+Production is hosted on **Render** at https://themixtape.me.
 
-This project uses a GitHub Actions workflow for automated builds and deployments.
+| | |
+|---|---|
+| Service | `mixtape-battle-app` (`srv-d6c9k115pdvs73b8m5ag`), Docker runtime built from [Dockerfile](Dockerfile), Ohio |
+| Database | Render managed PostgreSQL |
+| Deploy trigger | Every push to `main` (auto-deploy on commit) |
+| Render health check | `/api/health` |
 
-**Two deployment modes:**
-- **Automatic (Recommended)**: Set up a self-hosted runner for push-to-deploy automation
-- **Manual**: Deploy on-demand using `deploy.ps1` script
+The flow is: **feature branch → pull request → CI passes → squash-merge to `main` → Render builds and deploys → verify with `scripts/check-deploy.ps1`.**
 
-See [SELF_HOSTED_RUNNER_SETUP.md](SELF_HOSTED_RUNNER_SETUP.md) for automatic deployment setup.
+Branching and commit conventions are in [WORKFLOW.md](WORKFLOW.md).
 
-## Workflow Steps
+## 1. Develop locally
 
-### 1. Development (Local)
-
-```bash
-# Start new feature
+```powershell
 git checkout -b feature/my-feature
 
-# Start dev environment
-docker compose up -d
-
-# Application available at http://localhost:3000
-
-# Make changes and test...
+.\start-dev.ps1          # dev Postgres + MailHog (Docker) and the Next.js dev server
+# App at http://localhost:3000, MailHog at http://localhost:8025
 ```
 
-### 2. Testing & Verification
+`stop-dev.ps1` shuts it down (`-KeepRunner` leaves the GitHub Actions runner alone).
 
-```bash
-# Run tests (when available)
-npm test
+## 2. Check before opening a PR
 
-# Run linting
+```powershell
 npm run lint
-
-# Check build
+npx tsc --noEmit
+npm test
 npm run build
 ```
 
-### 3. Production Baseline & Diff
+For a full black-box check of a production build (auth, CSRF, rate limiting, hostile input) against throwaway databases, see `scripts/ci-smoke.sh` and [docs/CI-AND-REVIEW.md](docs/CI-AND-REVIEW.md).
 
-Before pushing to main, compare your changes:
+## 3. Pull request
 
-```bash
-# See what changed
-git diff main
+Open a PR against `main`. GitHub Actions ([pr-checks.yml](.github/workflows/pr-checks.yml), [codeql.yml](.github/workflows/codeql.yml)) runs:
 
-# Review all changes
-git log main..HEAD
+- lint, type check and unit tests
+- dependency audit, Gitleaks secret scan, Semgrep and CodeQL
+- production build with smoke tests
+- Docker image build (no push)
+- **All required checks**, the aggregate status to wait for
 
-# Check for environment variable changes
-git diff main -- .env.example
-```
+Details, and the recommended branch ruleset for `main`, are in [docs/CI-AND-REVIEW.md](docs/CI-AND-REVIEW.md). Merge with **squash** once everything is green.
 
-### 4. Environment Variables Check
+## 4. Environment variables
 
-**Required environment variables for production:**
-- `DATABASE_URL` - PostgreSQL connection string
-- `NEXTAUTH_URL` - Production URL (https://mixtape.levesques.net)
-- `NEXTAUTH_SECRET` - Secret for NextAuth (generate with: `openssl rand -base64 32`)
-- `EMAIL_SERVER` - SMTP server details
-- `EMAIL_FROM` - Sender email address
+Set in the Render dashboard (service → Environment); never commit real values. [.env.render.example](.env.render.example) lists them. Key ones:
 
-**Verify `.env.production` exists and is configured on production server**
+- `DATABASE_URL` - from the Render PostgreSQL instance
+- `NEXTAUTH_URL`, `NEXTAUTH_SECRET`, `NEXTAUTH_CSRF_TOKEN_SECRET` (generate with `openssl rand -base64 32`)
+- `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`
+- `LASTFM_API_KEY` (lookups are skipped if unset)
+- Optional: `ALLOW_PUBLIC_SIGNUP` (off unless exactly `true`), `TRUSTED_PROXY_HOPS` (default 1), `LOG_LEVEL`
 
-### 5. Push to Main
+If a change adds or renames a variable, update the Render environment **before** merging.
 
-```bash
-# Merge feature to main
-git checkout main
-git merge feature/my-feature
+## 5. Deploy
 
-# Push to trigger GitHub Actions
-git push origin main
-```
+Merging to `main` is the deploy. Render builds the Docker image, then starts it with [scripts/start.sh](scripts/start.sh), which runs `prisma migrate deploy` before starting the app. If migrations fail the container exits and the deploy fails.
 
-### 6. GitHub Actions Build & Deploy
+The self-hosted-runner workflow ([deploy.yml](.github/workflows/deploy.yml)) is disabled (manual `workflow_dispatch` only), and `deploy.ps1`, `deploy.sh` and [SELF_HOSTED_RUNNER_SETUP.md](SELF_HOSTED_RUNNER_SETUP.md) are the retired Docker-on-a-Windows-box path.
 
-> **Production is hosted on Render** ([themixtape.me](https://themixtape.me), service `mixtape-battle-app`, `srv-d6c9k115pdvs73b8m5ag`). Render auto-deploys every push to `main`; the self-hosted-runner `deploy.yml` is disabled (manual `workflow_dispatch` only). The Docker/runner steps below are the legacy path. After any merge to `main`, follow [Verify the Render deploy](#verify-the-render-deploy).
+## 6. Verify the deploy
 
-The workflow has two jobs:
-
-**Job 1: Build Verification (GitHub servers)**
-1. ✅ Checks out code
-2. 🐳 Builds Docker image to verify it compiles
-3. ✅ Confirms build succeeds
-4. 📝 Generates build summary
-
-**Job 2: Deployment (Self-hosted runner)**
-- Only runs if build verification succeeds
-- Requires self-hosted runner setup (see below)
-- Executes `deploy.ps1` automatically
-- Updates production with zero manual intervention
-
-**Monitor at:** https://github.com/CapnSecurity/mixtape-battle/actions
-
-### 7. Deploy to Production
-
-#### Option A: Automatic Deployment (Recommended)
-
-**One-time setup:**
-1. Follow [SELF_HOSTED_RUNNER_SETUP.md](SELF_HOSTED_RUNNER_SETUP.md)
-2. Install GitHub Actions runner on your production Windows machine
-3. Runner automatically deploys when you push to main
-
-**How it works:**
-- Push to `main` → Build verifies → Runner deploys → Production updates
-- Database migrations run automatically during deployment
-- Completely automated, no manual commands needed
-- Full logs available in GitHub Actions tab
-
-**Deployment steps performed automatically:**
-1. Pull latest code from GitHub
-2. Build Docker image with latest changes
-3. Stop current containers gracefully
-4. Start new containers
-5. Wait for health checks to pass
-6. **Run database migrations (`prisma migrate deploy`)**
-7. Verify deployment success
-8. Display logs and status
-
-#### Option B: Manual Deployment
-
-If you haven't set up the self-hosted runner:
-
-**On Windows (local production):**
-```powershell
-.\deploy.ps1
-```
-
-**On Linux server:**
-```bash
-chmod +x deploy.sh
-./deploy.sh
-```
-
-### 8. Production Validation
-
-#### Verify the Render deploy
-
-After merging to `main`, run:
+After every merge to `main`:
 
 ```powershell
 .\scripts\check-deploy.ps1 -StopDev
 ```
 
-It does the following:
-1. Polls the Render API until the deploy for `origin/main` is `live`. It exits non-zero on `build_failed`, `update_failed`, `canceled`, or after a 15-minute timeout.
-2. Runs read-only checks against https://themixtape.me: the login page renders, `/api/auth/csrf` responds, `/api/admin/users` and `/admin` reject anonymous requests, and security headers are present.
-3. With `-StopDev`, and only if everything passed, shuts down the dev environment (`stop-dev.ps1 -KeepRunner`: dev Postgres, MailHog and the dev server). On any failure the dev environment is left running for debugging.
+1. Polls the Render API until the deploy for `origin/main` is `live`. Exits non-zero on `build_failed`, `update_failed`, `canceled`, or after 15 minutes.
+2. Runs read-only checks against https://themixtape.me: login page renders, `/api/auth/csrf` responds, `/api/admin/users` and `/admin` reject anonymous requests, security headers present.
+3. With `-StopDev`, and only if everything passed, shuts down the dev environment. On any failure the dev environment is left running for debugging.
 
-Use `-Sha <commit>` to check a specific commit and `-TimeoutMinutes` to change the wait.
+Options: `-Sha <commit>` to check a specific commit, `-TimeoutMinutes <n>` to change the wait.
 
 **One-time setup:** create a Render API key (Account Settings → API Keys) and store it as a user environment variable. Never commit it or paste it into chat:
 
@@ -159,126 +85,31 @@ Use `-Sha <commit>` to check a specific commit and `-TimeoutMinutes` to change t
 [Environment]::SetEnvironmentVariable('RENDER_API_KEY', 'PASTE_YOUR_KEY_HERE', 'User')
 ```
 
-`RENDER_SERVICE_ID` is optional and defaults to `srv-d6c9k115pdvs73b8m5ag`. Render's deploy status is not reported to GitHub, so this script (or the Render dashboard) is the way to see it.
+`RENDER_SERVICE_ID` is optional and defaults to the service above. Render does not report deploy status to GitHub, so this script (or the Render dashboard) is how to see it.
 
-#### Legacy canary tests (Docker production)
+Then spot-check by hand when the change touches user-facing behaviour: sign in, load the songs and setlist pages.
 
-Run canary tests:
+## 7. Rollback
 
-```powershell
-# PowerShell
-.\test-production.ps1
+- **Preferred:** revert the PR (`git revert <squash-commit>` on a branch, PR, merge). Render redeploys the previous code, and the revert is in git history.
+- **Fastest:** in the Render dashboard open the service, pick a previous successful deploy and roll back. Check afterwards whether Render turned auto-deploy off for the service and turn it back on once the fix is merged.
 
-# Bash
-./test-production.sh
-```
+Rolling back code does **not** undo database migrations. For a migration problem, see below.
 
-Manual checks:
-1. ✅ Visit https://mixtape.levesques.net
-2. ✅ Test login functionality
-3. ✅ Test battle page
-4. ✅ Check /api/health endpoint
-5. ✅ Verify database connectivity
-6. ✅ Check recent logs
+## 8. Logs and monitoring
 
-### 9. Rollback (if needed)
-
-```bash
-# Stop containers
-docker compose -f docker-compose.production.yml down
-
-# Revert to previous git commit
-git revert HEAD
-git push origin main
-
-# Rebuild and redeploy
-.\deploy.ps1
-```
-
-Or use tagged images:
-```bash
-# List recent images
-docker images ghcr.io/capnsecurity/mixtape-battle
-
-# Use specific tag
-docker compose -f docker-compose.production.yml down
-docker pull ghcr.io/capnsecurity/mixtape-battle:20260207-abc123
-docker tag ghcr.io/capnsecurity/mixtape-battle:20260207-abc123 mixtape-battle-app:latest
-docker compose -f docker-compose.production.yml up -d
-```
-
-## Environment Setup
-
-### Production Server Setup
-
-```bash
-# Clone repository (if not already cloned)
-git clone https://github.com/CapnSecurity/mixtape-battle.git
-cd mixtape-battle
-
-# Create .env.production file
-cp .env.example .env.production
-nano .env.production  # Edit with production values
-
-# Make deploy script executable
-chmod +x deploy.sh test-production.sh
-
-# Run initial deployment
-./deploy.sh
-```
-
-## Monitoring & Logs
-
-```bash
-# View logs
-docker compose -f docker-compose.production.yml logs -f app
-
-# View all container logs
-docker compose -f docker-compose.production.yml logs -f
-
-# Check container status
-docker compose -f docker-compose.production.yml ps
-
-# Check resource usage
-docker stats
-```
-
-## Future Enhancements
-
-- [ ] Automated testing in GitHub Actions
-- [x] Automated deployment via self-hosted runner (see SELF_HOSTED_RUNNER_SETUP.md)
-- [ ] Staging environment
-- [ ] Automated rollback on test failures
-- [ ] Performance monitoring
-- [ ] Error tracking (Sentry integration)
-- [ ] Automated database backups before deployment
-- [ ] Blue-green deployments
-- [ ] Load testing
+- Render dashboard → service → **Logs** (live app and build output) and **Events** (deploy history).
+- Deploy status from the command line: `.\scripts\check-deploy.ps1`, or `GET https://api.render.com/v1/services/<id>/deploys?limit=5` with `Authorization: Bearer $RENDER_API_KEY`.
+- GitHub Actions runs: https://github.com/CapnSecurity/mixtape-battle/actions
 
 ## Troubleshooting
 
-**Build fails in GitHub Actions:**
-- Check the Actions tab for detailed logs
-- Ensure all dependencies are in package.json
-- Verify Dockerfile syntax
+**PR checks fail:** open the failing job in the Actions tab. Run the same checks locally (section 2); `docs/CI-AND-REVIEW.md` shows how to run Semgrep and Gitleaks locally.
 
-**Deployment fails:**
-- Check Docker daemon is running
-- Verify .env.production has all required variables
-- Check disk space: `df -h`
-- Check Docker logs: `docker compose logs`
+**Render build fails (`build_failed`):** read the build log in Render. Reproduce with `docker build -t mixtape-battle-app:test .` locally.
 
-**Application not responding after deployment:**
-1. Check container status: `docker compose ps`
-2. Check logs: `docker compose logs app`
-3. Verify health endpoint: `curl http://localhost:3000/api/health`
-4. Check database connectivity
-5. Verify environment variables are loaded
+**Deploy never goes live / container restarts:** check the service Logs. The usual causes are a failed migration (see below) or a missing or renamed environment variable.
 
-**Database migration issues:**
-- Migrations run automatically during deployment via `deploy.ps1`
-- Migration command: `docker exec mixtape-app node node_modules/prisma/build/index.js migrate deploy`
-- Check migration status: `docker exec mixtape-app node node_modules/prisma/build/index.js migrate status`
-- Resolve failed migrations: `docker exec mixtape-app node node_modules/prisma/build/index.js migrate resolve --rolled-back <migration_name>`
+**Migration issues:** migrations run from `scripts/start.sh` on every container start. To inspect or resolve one, open a Render shell for the service (or run locally against a copy of the database) and use `npx prisma migrate status` or `npx prisma migrate resolve --rolled-back <migration_name>`. `scripts/start.sh` also contains a one-off `migrate resolve` for `20260221023952_add_setlist_table`. See [SECURITY-HARDENING.md](SECURITY-HARDENING.md) for the known baseline-migration caveats.
 
-**Note:** The deployment uses the direct Prisma binary path because the container runs as a read-only filesystem for security.
+**Live-site check fails after a deploy:** the script prints which check failed. Look at the Render logs for that time window before deciding to roll back.
