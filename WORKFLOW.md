@@ -1,52 +1,45 @@
 # Git Workflow & Development Process
 
-This document outlines the recommended Git workflow for the Mixtape Battle project.
+How changes get from a branch to production for Mixtape Battle. Deployment details are in [CICD.md](CICD.md).
 
 ## Branch Structure
 
 ```
-main                    ← Production-ready code (always deployable)
-  ├── develop           ← Integration branch (next release)
-  │    ├── feature/*    ← New features
-  │    ├── security/*   ← Security improvements  
-  │    └── bugfix/*     ← Bug fixes
-  └── hotfix/*          ← Emergency production fixes
+main                  ← Production. Every push auto-deploys to Render.
+  ├── feature/*       ← New features
+  ├── security/*      ← Security improvements
+  ├── bugfix/*        ← Bug fixes
+  ├── chore/*, docs/*, test/*
+  └── hotfix/*        ← Urgent production fixes
 ```
 
-## Current State
+All work is done on a short-lived branch cut from `main`, reviewed through a pull request, and **squash-merged** to `main`. Nothing is committed directly to `main`. Dependabot opens its own `dependabot/*` branches, which follow the same PR flow.
 
-**Active Branches:**
-- `main` - Production-ready code (migrated from release/v0.3.0 on 2025-01-04)
-- `develop` - Integration branch for features
-
-**Latest Version:** `v0.3.3`  
-**Production:** Running on Docker at https://mixtape.levesques.net
-
-**Migration Completed:** ✅ Migrated to `main` + `develop` structure on 2025-01-04
+> The old `develop` integration branch is retired. It stopped at 2026-02-10 and is 101 commits behind `main`. Don't branch from it or merge to it. It is safe to delete once you've confirmed nothing on it is still needed.
 
 ---
 
 ## Daily Workflow
 
-### Starting New Work
-
-```bash
-# Create feature branch from develop
-git checkout develop
-git pull origin develop
+```powershell
+# Start work
+git checkout main
+git pull
 git checkout -b feature/descriptive-name
 
-# Work and commit regularly
-git add .
+# Work and commit regularly (Conventional Commits, see below)
+git add <files>
 git commit -m "feat(scope): description"
 
-# When feature is complete
-git checkout develop
-git merge feature/descriptive-name
-git push origin develop
+# Push and open a pull request
+git push -u origin feature/descriptive-name
+gh pr create --fill
 
-# Cleanup
-git branch -d feature/descriptive-name
+# After CI is green: squash-merge, which also deploys to production
+gh pr merge --squash --delete-branch
+
+# Verify the Render deploy and the live site, then stop the dev environment
+.\scripts\check-deploy.ps1 -StopDev
 ```
 
 ### Branch Naming Convention
@@ -57,6 +50,7 @@ git branch -d feature/descriptive-name
 | `security/` | Security improvements | `security/xss-protection` |
 | `bugfix/` | Bug fixes | `bugfix/login-error` |
 | `hotfix/` | Production emergencies | `hotfix/critical-crash` |
+| `chore/` | Maintenance, dependencies, CI | `chore/eslint-10` |
 | `docs/` | Documentation | `docs/api-guide` |
 | `test/` | Testing additions | `test/auth-coverage` |
 
@@ -64,7 +58,7 @@ git branch -d feature/descriptive-name
 
 ## Commit Message Convention
 
-Use **Conventional Commits** for clarity and automated changelog generation:
+Use **Conventional Commits**. The PR title becomes the squash commit message, so it follows the same format and ends with the PR number (GitHub adds it).
 
 ### Format
 ```
@@ -84,6 +78,7 @@ Use **Conventional Commits** for clarity and automated changelog generation:
 | `docs` | Documentation only | `docs(README): Update deployment instructions` |
 | `test` | Adding tests | `test(auth): Add password validation tests` |
 | `chore` | Maintenance | `chore(deps): Update Next.js to 15.1.6` |
+| `ci` | CI and tooling | `ci: run PR checks on Node 26` |
 | `perf` | Performance | `perf(db): Add database indexes` |
 
 ### Examples
@@ -93,47 +88,46 @@ Use **Conventional Commits** for clarity and automated changelog generation:
 git commit -m "feat(songs): Add CSV import functionality"
 git commit -m "fix(auth): Prevent duplicate user creation"
 git commit -m "security(api): Add rate limiting to signup endpoint"
-git commit -m "docs(workflow): Add Git workflow documentation"
 
 # Bad commits
 git commit -m "fixed stuff"
 git commit -m "WIP"
-git commit -m "asdfasdf"
 ```
 
 ---
 
-## Release Process
+## Testing Before Merge
 
-### Creating a Release
+Locally, before opening the PR:
 
-```bash
-# Ensure develop is ready
-git checkout develop
-git pull origin develop
-
-# Merge to main
-git checkout main
-git merge develop
-
-# Create version tag
-git tag -a v0.3.2 -m "Version 0.3.2
-
-New Features:
-- Feature 1
-- Feature 2
-
-Security:
-- Security improvement
-
-Bug Fixes:
-- Fix 1"
-
-# Push everything
-git push origin main --tags
+```powershell
+npm run lint
+npx tsc --noEmit
+npm test
+npm run build
 ```
 
-### Version Numbering (Semantic Versioning)
+CI then runs the full set on the PR (lint, types, unit tests, dependency audit, secret scan, Semgrep, CodeQL, production build with smoke tests, Docker build). Wait for **All required checks** to pass before merging. See [docs/CI-AND-REVIEW.md](docs/CI-AND-REVIEW.md).
+
+Changes that touch auth, sanitization, dependencies or the database should also be run against the dev environment (`.\start-dev.ps1`) before merging.
+
+---
+
+## Releases and Versioning
+
+Production deploys on every merge, so a "release" is a version marker on `main`:
+
+1. Bump `version` in `package.json` in a PR.
+2. After it is merged and the deploy is verified, tag the merge commit:
+
+```powershell
+git checkout main
+git pull
+git tag -a v0.3.9 -m "Version 0.3.9"
+git push origin v0.3.9
+```
+
+### Semantic Versioning
 
 **Format:** `vMAJOR.MINOR.PATCH`
 
@@ -143,181 +137,38 @@ git push origin main --tags
 | **MINOR** | New features (backward compatible) | `v0.3.0` → `v0.4.0` |
 | **PATCH** | Bug fixes only | `v0.3.1` → `v0.3.2` |
 
-**Current Version:** `v0.3.1`
-
----
-
-## Deployment Process
-
-> Production runs on **Render** and auto-deploys on every push to `main`. After merging, run `.\scripts\check-deploy.ps1 -StopDev` to confirm the deploy is live, smoke-test https://themixtape.me, and shut down the dev environment. See [CICD.md](CICD.md#verify-the-render-deploy). The Docker steps below are the legacy self-hosted path.
-
-### Build and Deploy
-
-```bash
-# Build Docker image with version tag
-docker build -t mixtape-battle-app:v0.3.2 -t mixtape-battle-app:latest .
-
-# Stop and remove old container
-docker stop app
-docker rm app
-
-# Start new container
-docker run -d \
-  --name app \
-  --network mixtape-battle_mixtape-network \
-  -p 3000:3000 \
-  --env-file .env \
-  mixtape-battle-app:v0.3.2
-
-# Verify deployment
-docker ps --filter "name=app"
-```
+The current version is the `version` field in `package.json`.
 
 ---
 
 ## Emergency Hotfix Process
 
-For critical production bugs that can't wait for the next release:
+For critical production bugs, use the same flow with less ceremony. It is still a PR, because CI is the safety net.
 
-```bash
-# Create hotfix from main
+```powershell
 git checkout main
+git pull
 git checkout -b hotfix/critical-bug-description
 
-# Fix the bug and test thoroughly
-git add .
+# Fix, test locally
+git add <files>
 git commit -m "fix(scope): Fix critical bug description"
 
-# Merge to BOTH main and develop
-git checkout main
-git merge hotfix/critical-bug-description
-git tag -a v0.3.2 -m "Hotfix v0.3.2 - Critical bug fix"
+git push -u origin hotfix/critical-bug-description
+gh pr create --fill
+# When checks pass:
+gh pr merge --squash --delete-branch
 
-git checkout develop
-git merge hotfix/critical-bug-description
-
-# Push everything
-git push origin main develop --tags
-
-# Deploy immediately
-docker build -t mixtape-battle-app:v0.3.2 .
-# ... deploy as above
+.\scripts\check-deploy.ps1 -StopDev
 ```
+
+If the problem was introduced by a recent merge, reverting is usually faster than fixing. See Rollback in [CICD.md](CICD.md#7-rollback).
 
 ---
 
-## Branch Protection Rules
+## Branch Protection
 
-### Main Branch
-- ✅ Always deployable
-- ✅ Only merge from `develop` or `hotfix/*`
-- ✅ Must be tagged after merge
-- ✅ Never commit directly to main
-- ⚠️ Optional: Require pull request reviews (recommended for team)
-
-### Develop Branch
-- ✅ Integration branch for features
-- ✅ Should be stable enough to merge to main
-- ✅ Run tests before merging features
-- ✅ Never commit directly - always use feature branches
-
----
-
-## Testing Before Merge
-
-Before merging any feature to develop:
-
-```bash
-# Run tests
-npm test
-
-# Check TypeScript
-npm run build
-
-# Test Docker build
-docker build -t mixtape-battle-app:test .
-
-# If all pass, merge
-git checkout develop
-git merge feature/your-feature
-```
-
----
-
-## Typical Week Example
-
-```bash
-# Monday - Start new feature
-git checkout develop
-git pull origin develop
-git checkout -b feature/song-import
-
-# Tuesday-Thursday - Work and commit
-git add app/songs/import.tsx
-git commit -m "feat(songs): Add CSV import UI"
-
-git add lib/song-parser.ts
-git commit -m "feat(songs): Add CSV parsing logic"
-
-git add app/api/songs/import/route.ts
-git commit -m "feat(songs): Add import API endpoint"
-
-git add security-tests/import-test.js
-git commit -m "test(songs): Add import validation tests"
-
-# Friday - Complete and merge
-git checkout develop
-git merge feature/song-import
-git push origin develop
-git branch -d feature/song-import
-
-# Ready for production deployment?
-git checkout main
-git merge develop
-git tag -a v0.4.0 -m "Version 0.4.0 - Song import feature"
-git push origin main --tags
-
-# Deploy
-docker build -t mixtape-battle-app:v0.4.0 .
-docker stop app && docker rm app
-docker run -d --name app --network mixtape-battle_mixtape-network \
-  -p 3000:3000 --env-file .env mixtape-battle-app:v0.4.0
-```
-
----
-
-## Migration Plan (TODO)
-
-Current state needs cleanup. Here's the migration plan:
-
-### Step 1: Create Proper Main Branch
-```bash
-# Option A: Rename release/v0.3.0 to main
-git checkout release/v0.3.0
-git branch -m main
-git push -u origin main
-
-# Option B: Create new main from release
-git checkout -b main release/v0.3.0
-git push -u origin main
-```
-
-### Step 2: Create Develop Branch
-```bash
-git checkout -b develop main
-git push -u origin develop
-```
-
-### Step 3: Set Default Branch
-- Go to GitHub → Settings → Branches
-- Set default branch to `main`
-
-### Step 4: Clean Up Old Branches
-```bash
-# After migration
-git push origin --delete release/v0.3.0
-git branch -d release/v0.3.0
-```
+`main` should be protected by a ruleset that requires pull requests and the **All required checks** status. The recommended configuration and the commands to create it are in [docs/CI-AND-REVIEW.md](docs/CI-AND-REVIEW.md#2-manual-steps-to-make-the-checks-mandatory). As of 2026-12-18 no ruleset is active on the repository, so the PR flow above is a convention rather than enforced.
 
 ---
 
@@ -325,27 +176,20 @@ git branch -d release/v0.3.0
 
 | Task | Command |
 |------|---------|
-| Start feature | `git checkout -b feature/name` |
-| Commit work | `git add . && git commit -m "feat: description"` |
-| Merge to develop | `git checkout develop && git merge feature/name` |
-| Create release | `git checkout main && git merge develop` |
-| Tag release | `git tag -a v1.2.3 -m "Description"` |
-| Emergency fix | `git checkout -b hotfix/name` |
-| Push everything | `git push origin main develop --tags` |
+| Start work | `git checkout main && git pull && git checkout -b feature/name` |
+| Open PR | `git push -u origin HEAD && gh pr create --fill` |
+| Check PR status | `gh pr checks` |
+| Merge (and deploy) | `gh pr merge --squash --delete-branch` |
+| Verify deploy + live site, stop dev | `.\scripts\check-deploy.ps1 -StopDev` |
+| Tag a release | `git tag -a v1.2.3 -m "Description"; git push origin v1.2.3` |
+| Start / stop dev environment | `.\start-dev.ps1` / `.\stop-dev.ps1` |
 | View branches | `git branch -a` |
-| Delete branch | `git branch -d branch-name` |
-| Check status | `git status` |
 
 ---
 
 ## Resources
 
+- [CICD.md](CICD.md) - deployment, verification, rollback
+- [docs/CI-AND-REVIEW.md](docs/CI-AND-REVIEW.md) - CI checks and branch ruleset
 - [Semantic Versioning](https://semver.org/)
 - [Conventional Commits](https://www.conventionalcommits.org/)
-- [Git Flow Guide](https://nvie.com/posts/a-successful-git-branching-model/)
-
----
-
-**Last Updated:** February 6, 2026  
-**Current Version:** v0.3.1  
-**Current Branch:** release/v0.3.0 (needs migration to main)
