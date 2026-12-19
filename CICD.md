@@ -78,6 +78,8 @@ git push origin main
 
 ### 6. GitHub Actions Build & Deploy
 
+> **Production is hosted on Render** ([themixtape.me](https://themixtape.me), service `mixtape-battle-app`, `srv-d6c9k115pdvs73b8m5ag`). Render auto-deploys every push to `main`; the self-hosted-runner `deploy.yml` is disabled (manual `workflow_dispatch` only). The Docker/runner steps below are the legacy path. After any merge to `main`, follow [Verify the Render deploy](#verify-the-render-deploy).
+
 The workflow has two jobs:
 
 **Job 1: Build Verification (GitHub servers)**
@@ -135,6 +137,31 @@ chmod +x deploy.sh
 ```
 
 ### 8. Production Validation
+
+#### Verify the Render deploy
+
+After merging to `main`, run:
+
+```powershell
+.\scripts\check-deploy.ps1 -StopDev
+```
+
+It does the following:
+1. Polls the Render API until the deploy for `origin/main` is `live`. It exits non-zero on `build_failed`, `update_failed`, `canceled`, or after a 15-minute timeout.
+2. Runs read-only checks against https://themixtape.me: the login page renders, `/api/auth/csrf` responds, `/api/admin/users` and `/admin` reject anonymous requests, and security headers are present.
+3. With `-StopDev`, and only if everything passed, shuts down the dev environment (`stop-dev.ps1 -KeepRunner`: dev Postgres, MailHog and the dev server). On any failure the dev environment is left running for debugging.
+
+Use `-Sha <commit>` to check a specific commit and `-TimeoutMinutes` to change the wait.
+
+**One-time setup:** create a Render API key (Account Settings → API Keys) and store it as a user environment variable. Never commit it or paste it into chat:
+
+```powershell
+[Environment]::SetEnvironmentVariable('RENDER_API_KEY', 'PASTE_YOUR_KEY_HERE', 'User')
+```
+
+`RENDER_SERVICE_ID` is optional and defaults to `srv-d6c9k115pdvs73b8m5ag`. Render's deploy status is not reported to GitHub, so this script (or the Render dashboard) is the way to see it.
+
+#### Legacy canary tests (Docker production)
 
 Run canary tests:
 

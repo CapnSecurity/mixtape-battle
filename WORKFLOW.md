@@ -149,6 +149,8 @@ git push origin main --tags
 
 ## Deployment Process
 
+> Production runs on **Render** and auto-deploys on every push to `main`. After merging, run `.\scripts\check-deploy.ps1 -StopDev` to confirm the deploy is live, smoke-test https://themixtape.me, and shut down the dev environment. See [CICD.md](CICD.md#verify-the-render-deploy). The Docker steps below are the legacy self-hosted path.
+
 ### Build and Deploy
 
 ```bash
