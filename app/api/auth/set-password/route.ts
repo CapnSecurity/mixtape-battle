@@ -7,7 +7,8 @@ import { Session } from "next-auth";
 import { validatePassword } from "@/lib/password-validation";
 import { sanitizeError, logError, ErrorMessages } from "@/lib/error-handler";
 import { verifyCsrfToken, csrfErrorResponse } from "@/lib/csrf";
-import { userRef } from "@/lib/log";
+import { logAuthEvent } from "@/lib/auth-log";
+import { findUserByEmail } from "@/lib/find-user";
 import { readJsonObject, isCleanString } from "@/lib/http";
 
 export async function POST(req: NextRequest) {
@@ -38,6 +39,12 @@ export async function POST(req: NextRequest) {
     // Validate password strength
     const passwordValidation = validatePassword(password);
     if (!passwordValidation.isValid) {
+      logAuthEvent("password_rejected", {
+        headers: req.headers,
+        reason: "does_not_meet_requirements",
+        level: "warn",
+        meta: { failedRules: passwordValidation.errors.length, method: resetToken ? "reset_link" : "session" },
+      });
       return NextResponse.json(
         { 
           error: "Password does not meet requirements",
@@ -49,31 +56,60 @@ export async function POST(req: NextRequest) {
 
     let userEmail: string;
 
-    // Handle password reset via token
     if (resetToken) {
       const passwordReset = await prisma.passwordReset.findUnique({
         where: { token: resetToken },
       });
 
-      if (!passwordReset) {
+      const tokenProblem = !passwordReset
+        ? "unknown_token"
+        : passwordReset.usedAt
+          ? "token_already_used"
+          : passwordReset.expiresAt < new Date()
+            ? "token_expired"
+            : null;
+      if (!passwordReset || tokenProblem) {
+        logAuthEvent("reset_token_invalid", {
+          email: passwordReset?.email,
+          headers: req.headers,
+          reason: tokenProblem ?? "unknown_token",
+          level: "warn",
+        });
         return NextResponse.json({ error: "Invalid or expired reset link" }, { status: 400 });
       }
 
-      if (passwordReset.expiresAt < new Date()) {
+      const user = await findUserByEmail(passwordReset.email);
+      if (!user) {
+        logAuthEvent("reset_token_invalid", {
+          email: passwordReset.email,
+          headers: req.headers,
+          reason: "user_not_found",
+          level: "warn",
+        });
         return NextResponse.json({ error: "Invalid or expired reset link" }, { status: 400 });
       }
 
-      if (passwordReset.usedAt) {
-        return NextResponse.json({ error: "Invalid or expired reset link" }, { status: 400 });
-      }
-
-      userEmail = passwordReset.email;
-
-      // Mark token as used
-      await prisma.passwordReset.update({
-        where: { token: resetToken },
-        data: { usedAt: new Date() },
+      // Consume the token and change the password together: if the update fails the link stays usable.
+      const hashedPassword = await bcrypt.hash(password, 10);
+      const changed = await prisma.$transaction(async (tx) => {
+        const claimed = await tx.passwordReset.updateMany({
+          where: { token: resetToken, usedAt: null, expiresAt: { gt: new Date() } },
+          data: { usedAt: new Date() },
+        });
+        if (claimed.count !== 1) return false;
+        await tx.user.update({ where: { id: user.id }, data: { password: hashedPassword } });
+        return true;
       });
+      if (!changed) {
+        logAuthEvent("reset_token_invalid", {
+          email: passwordReset.email,
+          headers: req.headers,
+          reason: "token_already_used",
+          level: "warn",
+        });
+        return NextResponse.json({ error: "Invalid or expired reset link" }, { status: 400 });
+      }
+      userEmail = user.email ?? passwordReset.email;
     } else {
       // Handle password set via authenticated session
       const session = (await getServerSession(authOptions as any)) as Session | null;
@@ -82,17 +118,20 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
       }
 
+      const user = await findUserByEmail(session.user.email);
+      if (!user) {
+        return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      }
+      const hashedPassword = await bcrypt.hash(password, 10);
+      await prisma.user.update({ where: { id: user.id }, data: { password: hashedPassword } });
       userEmail = session.user.email;
     }
 
-    const hashedPassword = await bcrypt.hash(password, 10);
-
-    await prisma.user.update({
-      where: { email: userEmail },
-      data: { password: hashedPassword },
+    logAuthEvent("password_changed", {
+      email: userEmail,
+      headers: req.headers,
+      meta: { method: resetToken ? "reset_link" : "session" },
     });
-
-    console.log("[SET-PASSWORD] Password changed for", userRef(userEmail), resetToken ? "(reset link)" : "(session)");
     return NextResponse.json({ success: true });
   } catch (error: any) {
     logError('[SET-PASSWORD]', error);

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { userRef } from '../lib/log';
-import { validatePassword } from '../lib/password-validation';
+import { validatePassword, getPasswordChecklist } from '../lib/password-validation';
 
 test('userRef is stable, case-insensitive and does not contain the address', () => {
   const a = userRef('Person@Example.com');
@@ -36,4 +36,19 @@ test('password policy accepts a strong password and rejects weak ones', () => {
   for (const weak of ['Sh0rt!A', 'alllowercase1!', 'ALLUPPERCASE1!', 'NoNumbers!!', 'NoSpecial123A', '']) {
     assert.equal(validatePassword(weak).isValid, false, `"${weak}" should be rejected`);
   }
+});
+
+test('any non-alphanumeric symbol counts as a special character', () => {
+  for (const symbol of ['~', '`', '€', '_', ';']) {
+    assert.equal(validatePassword(`Passw0rd${symbol}`).isValid, true, `"${symbol}" should be accepted`);
+  }
+  assert.equal(validatePassword('Passw0rd ').isValid, false, 'a space is not a special character');
+});
+
+test('checklist and validation errors report the same unmet rules', () => {
+  const password = 'alllowercase';
+  const unmet = getPasswordChecklist(password).filter((r) => !r.met).map((r) => r.label);
+  assert.deepEqual(unmet, ['An uppercase letter (A-Z)', 'A number (0-9)', 'A special character (!@#$%^&*...)']);
+  assert.equal(validatePassword(password).errors.length, unmet.length);
+  assert.ok(getPasswordChecklist('Str0ng!Passw0rd').every((r) => r.met));
 });

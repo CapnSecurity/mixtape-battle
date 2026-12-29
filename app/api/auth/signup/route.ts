@@ -4,8 +4,9 @@ import bcrypt from 'bcryptjs';
 import { rateLimiters } from '@/lib/rate-limit';
 import { validatePassword } from '@/lib/password-validation';
 import { sanitizeError, logError, ErrorMessages } from '@/lib/error-handler';
-import { userRef } from '@/lib/log';
-import { isValidEmail } from '@/lib/input-sanitization';
+import { logAuthEvent } from '@/lib/auth-log';
+import { parseEmail } from '@/lib/email';
+import { findUserByEmail } from '@/lib/find-user';
 import { readJsonObject } from '@/lib/http';
 
 export async function POST(req: NextRequest) {
@@ -29,22 +30,24 @@ export async function POST(req: NextRequest) {
 
     const body = await readJsonObject(req);
     if (body instanceof NextResponse) return body;
-    const { email, password } = body;
+    const { password } = body;
+    const email = parseEmail(body.email);
 
-    if (!isValidEmail(email) || typeof password !== 'string' || !password) {
+    if (!email || typeof password !== 'string' || !password) {
       return NextResponse.json({ error: 'Valid email and password required' }, { status: 400 });
     }
 
     // Validate password strength
     const passwordValidation = validatePassword(password);
     if (!passwordValidation.isValid) {
+      logAuthEvent('password_rejected', { email, headers: req.headers, reason: 'does_not_meet_requirements', level: 'warn', meta: { failedRules: passwordValidation.errors.length, method: 'signup' } });
       return NextResponse.json({ 
         error: 'Password does not meet requirements',
         details: passwordValidation.errors 
       }, { status: 400 });
     }
     
-    const existing = await prisma.user.findUnique({ where: { email } });
+    const existing = await findUserByEmail(email);
     if (existing) {
       // Use generic message to prevent account enumeration
       return NextResponse.json({ error: 'Unable to create account. Email may already be registered.' }, { status: 400 });
@@ -55,7 +58,7 @@ export async function POST(req: NextRequest) {
       data: { email, password: hash },
     });
     
-    console.log("[SIGNUP] User created:", userRef(email));
+    logAuthEvent('signup_created', { email, headers: req.headers });
     return NextResponse.json({ ok: true, user: { id: user.id, email: user.email } });
   } catch (error: any) {
     logError('[SIGNUP]', error);
