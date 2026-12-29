@@ -147,6 +147,8 @@ record('x-powered-by header is not disclosed', hdr(home, 'x-powered-by') === '')
 info('public page cache-control', hdr(home, 'cache-control') || '(absent)');
 const loginPage = await call('GET', '/login');
 record('GET /login returns 200', loginPage.status === 200, String(loginPage.status));
+const brandImage = await call('GET', '/brand/mixtape.png');
+record('login background image is served without signing in', brandImage.status === 200 && (brandImage.headers.get('content-type') || '').startsWith('image/'), `${brandImage.status} ${brandImage.headers.get('content-type')}`);
 
 // ---- Unauthenticated access is blocked server-side ----
 for (const [m, p] of [

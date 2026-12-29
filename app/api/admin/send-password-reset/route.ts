@@ -88,12 +88,12 @@ export async function POST(req: NextRequest) {
   const mailOptions = {
     from: process.env.EMAIL_FROM,
     to: email,
-    subject: 'Reset Your Password - Mixtape Battle',
-    text: `You have requested to reset your password for Mixtape Battle. Click here to set a new password: ${resetUrl}\n\nThis link will expire in 24 hours.`,
+    subject: 'Reset Your Password - The Mixtape Band Manager',
+    text: `You have requested to reset your password for The Mixtape Band Manager. Click here to set a new password: ${resetUrl}\n\nThis link will expire in 24 hours.`,
     html: `
       <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto;">
         <h2 style="color: #1a1a1a;">Reset Your Password</h2>
-        <p>You have requested to reset your password for <strong>Mixtape Battle</strong>.</p>
+        <p>You have requested to reset your password for <strong>The Mixtape Band Manager</strong>.</p>
         <p>Click the button below to set a new password:</p>
         <div style="text-align: center; margin: 30px 0;">
           <a href="${resetUrl}" style="background: linear-gradient(135deg, #f59e0b, #ec4899); color: white; padding: 12px 30px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">Reset Password</a>

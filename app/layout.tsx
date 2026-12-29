@@ -3,7 +3,7 @@ import RootLayoutContent from './layout-content'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'The Mixtape',
+  title: 'The Mixtape Band Manager',
   description: 'Band management: song library, setlists and practice tracking',
   icons: {
     icon: '/icon.svg',

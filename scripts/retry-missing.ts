@@ -32,7 +32,7 @@ async function retryMissingSongs() {
   const songsWithoutArt = await prisma.song.findMany({
     where: { albumArtUrl: null },
     select: { id: true, artist: true, title: true },
-    orderBy: { elo: 'desc' },
+    orderBy: { artist: 'asc' },
   });
   
   console.log(`🔍 Retrying ${songsWithoutArt.length} songs with variations...\n`);

@@ -10,7 +10,7 @@ export default function AuthShell({ children }: AuthShellProps) {
       <div className="absolute inset-0">
         <div
           className="absolute inset-0 bg-cover bg-center blur-2xl scale-110 saturate-150"
-          style={{ backgroundImage: "url(/brand/mixtape-battle.png)" }}
+          style={{ backgroundImage: "url(/brand/mixtape.png)" }}
         />
         <div className="absolute inset-0 bg-[linear-gradient(180deg,var(--overlay),var(--overlay-strong))]" />
       </div>

@@ -73,9 +73,9 @@ export async function POST(req: NextRequest) {
     const mailOptions = {
       from: process.env.EMAIL_FROM,
       to: email,
-      subject: 'You are invited to Mixtape Battle',
-      text: `You have been invited to join Mixtape Battle! Click here to sign up: ${inviteUrl}`,
-      html: `<p>You have been invited to join <b>Mixtape Battle</b>!<br/>Click here to sign up: <a href="${inviteUrl}">${inviteUrl}</a></p>`
+      subject: 'You are invited to The Mixtape Band Manager',
+      text: `You have been invited to join The Mixtape Band Manager! Click here to sign up: ${inviteUrl}`,
+      html: `<p>You have been invited to join <b>The Mixtape Band Manager</b>!<br/>Click here to sign up: <a href="${inviteUrl}">${inviteUrl}</a></p>`
     };
 
     await transporter.sendMail(mailOptions);
