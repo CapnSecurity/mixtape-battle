@@ -36,7 +36,7 @@ test('logAuthEvent writes one JSON line with a user reference, client IP and use
   );
   assert.equal(level, 'warn');
   assert.ok(!line.includes('\n'));
-  assert.ok(!line.toLowerCase().includes('person@') && !line.toLowerCase().includes('example.com'));
+  assert.doesNotMatch(line, /person@|example\.com/i);
   const record = JSON.parse(line);
   assert.equal(record.type, 'auth');
   assert.equal(record.event, 'login_failed');
