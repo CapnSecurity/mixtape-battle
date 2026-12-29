@@ -9,7 +9,7 @@ import { sanitizeError, logError } from '@/lib/error-handler';
 import { verifyCsrfToken, csrfErrorResponse } from '@/lib/csrf';
 import { readJsonObject } from '@/lib/http';
 import { userRef } from '@/lib/log';
-import { isValidEmail } from '@/lib/input-sanitization';
+import { parseEmail } from '@/lib/email';
 
 export async function POST(req: NextRequest) {
   try {
@@ -37,9 +37,9 @@ export async function POST(req: NextRequest) {
       return csrfErrorResponse();
     }
 
-    const { email } = body;
+    const email = parseEmail(body.email);
 
-    if (!isValidEmail(email)) {
+    if (!email) {
       return NextResponse.json({ error: 'Invalid email' }, { status: 400 });
     }
 

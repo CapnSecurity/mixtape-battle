@@ -35,7 +35,12 @@ cleanupTimer.unref?.();
  * cannot be spoofed but may identify the proxy rather than the end user).
  */
 export function getClientId(req: NextRequest): string {
-  const forwarded = req.headers.get('x-forwarded-for');
+  return clientIdFromHeaders((name) => req.headers.get(name));
+}
+
+/** Same derivation as getClientId for callers that only have a header lookup (e.g. NextAuth callbacks). */
+export function clientIdFromHeaders(get: (name: string) => string | null | undefined): string {
+  const forwarded = get('x-forwarded-for');
   if (forwarded) {
     const parts = forwarded.split(',').map((p) => p.trim()).filter(Boolean);
     if (parts.length > 0) {
@@ -44,7 +49,7 @@ export function getClientId(req: NextRequest): string {
     }
   }
 
-  const realIp = req.headers.get('x-real-ip');
+  const realIp = get('x-real-ip');
   if (realIp) {
     return realIp;
   }

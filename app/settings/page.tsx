@@ -7,6 +7,8 @@ import Button from "@/src/components/ui/Button";
 import Input from "@/src/components/ui/Input";
 import { FaLock, FaCheck, FaCog } from "react-icons/fa";
 import { useCsrfToken, withCsrfToken } from "@/lib/use-csrf";
+import { validatePassword } from "@/lib/password-validation";
+import PasswordRequirements from "@/src/components/PasswordRequirements";
 
 function SettingsContent() {
   const { data: session, status } = useSession();
@@ -25,6 +27,7 @@ function SettingsContent() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [errorDetails, setErrorDetails] = useState<string[]>([]);
   const [success, setSuccess] = useState(false);
   const [verifyingToken, setVerifyingToken] = useState(false);
   const [tokenValid, setTokenValid] = useState(false);
@@ -70,10 +73,13 @@ function SettingsContent() {
   const handleSetPassword = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+    setErrorDetails([]);
     setSuccess(false);
 
-    if (password.length < 8) {
-      setError("Password must be at least 8 characters");
+    const validation = validatePassword(password);
+    if (!validation.isValid) {
+      setError("Your password doesn't meet the requirements yet:");
+      setErrorDetails(validation.errors);
       return;
     }
 
@@ -101,8 +107,9 @@ function SettingsContent() {
       );
 
       if (!res.ok) {
-        const data = await res.json();
+        const data = await res.json().catch(() => ({}));
         setError(data.error || "Failed to set password");
+        if (Array.isArray(data.details)) setErrorDetails(data.details);
         return;
       }
 
@@ -269,10 +276,12 @@ function SettingsContent() {
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Min 8 characters"
+                placeholder="New password"
+                autoComplete="new-password"
+                aria-describedby="password-requirements"
                 required
-                minLength={8}
               />
+              <PasswordRequirements password={password} />
             </div>
 
             <div className="space-y-3">
@@ -285,14 +294,21 @@ function SettingsContent() {
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Re-enter password"
+                autoComplete="new-password"
                 required
-                minLength={8}
               />
             </div>
 
             {error && (
-              <div className="p-5 bg-[var(--surface2)] border-2 border-[var(--pink)]/70 text-[var(--pink)] rounded-xl text-sm font-medium leading-relaxed">
+              <div role="alert" className="p-5 bg-[var(--surface2)] border-2 border-[var(--pink)]/70 text-[var(--pink)] rounded-xl text-sm font-medium leading-relaxed">
                 {error}
+                {errorDetails.length > 0 && (
+                  <ul className="list-disc pl-5 mt-2 space-y-1">
+                    {errorDetails.map((d) => (
+                      <li key={d}>{d}</li>
+                    ))}
+                  </ul>
+                )}
               </div>
             )}
 

@@ -24,6 +24,53 @@ export const DEFAULT_PASSWORD_REQUIREMENTS: PasswordRequirements = {
   requireSpecialChar: true,
 };
 
+interface PasswordRule {
+  /** Short label for a checklist, e.g. "An uppercase letter". */
+  label: string;
+  /** Sentence used in validation errors. */
+  message: string;
+  met: boolean;
+}
+
+function evaluateRules(password: string, requirements: PasswordRequirements): PasswordRule[] {
+  const rules: PasswordRule[] = [
+    {
+      label: `At least ${requirements.minLength} characters`,
+      message: `Password must be at least ${requirements.minLength} characters long`,
+      met: password.length >= requirements.minLength,
+    },
+  ];
+  if (requirements.requireUppercase) {
+    rules.push({
+      label: 'An uppercase letter (A-Z)',
+      message: 'Password must contain at least one uppercase letter',
+      met: /[A-Z]/.test(password),
+    });
+  }
+  if (requirements.requireLowercase) {
+    rules.push({
+      label: 'A lowercase letter (a-z)',
+      message: 'Password must contain at least one lowercase letter',
+      met: /[a-z]/.test(password),
+    });
+  }
+  if (requirements.requireNumber) {
+    rules.push({
+      label: 'A number (0-9)',
+      message: 'Password must contain at least one number',
+      met: /[0-9]/.test(password),
+    });
+  }
+  if (requirements.requireSpecialChar) {
+    rules.push({
+      label: 'A special character (!@#$%^&*...)',
+      message: 'Password must contain at least one special character (!@#$%^&*...)',
+      met: /[^A-Za-z0-9\s]/.test(password),
+    });
+  }
+  return rules;
+}
+
 /**
  * Validates a password against security requirements
  * @param password - The password to validate
@@ -34,37 +81,22 @@ export function validatePassword(
   password: string,
   requirements: PasswordRequirements = DEFAULT_PASSWORD_REQUIREMENTS
 ): PasswordValidationResult {
-  const errors: string[] = [];
-
-  // Check minimum length
-  if (password.length < requirements.minLength) {
-    errors.push(`Password must be at least ${requirements.minLength} characters long`);
-  }
-
-  // Check for uppercase letter
-  if (requirements.requireUppercase && !/[A-Z]/.test(password)) {
-    errors.push('Password must contain at least one uppercase letter');
-  }
-
-  // Check for lowercase letter
-  if (requirements.requireLowercase && !/[a-z]/.test(password)) {
-    errors.push('Password must contain at least one lowercase letter');
-  }
-
-  // Check for number
-  if (requirements.requireNumber && !/[0-9]/.test(password)) {
-    errors.push('Password must contain at least one number');
-  }
-
-  // Check for special character
-  if (requirements.requireSpecialChar && !/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password)) {
-    errors.push('Password must contain at least one special character (!@#$%^&*...)');
-  }
+  const errors = evaluateRules(password, requirements)
+    .filter((rule) => !rule.met)
+    .map((rule) => rule.message);
 
   return {
     isValid: errors.length === 0,
     errors,
   };
+}
+
+/** Each requirement with whether `password` currently satisfies it, for a live checklist. */
+export function getPasswordChecklist(
+  password: string,
+  requirements: PasswordRequirements = DEFAULT_PASSWORD_REQUIREMENTS
+): { label: string; met: boolean }[] {
+  return evaluateRules(password, requirements).map(({ label, met }) => ({ label, met }));
 }
 
 /**

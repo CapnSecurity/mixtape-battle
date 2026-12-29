@@ -3,6 +3,8 @@ import { useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Input from "@/src/components/ui/Input";
 import Button from "@/src/components/ui/Button";
+import PasswordRequirements from "@/src/components/PasswordRequirements";
+import { validatePassword } from "@/lib/password-validation";
 
 function SignupForm() {
   const router = useRouter();
@@ -30,6 +32,12 @@ function SignupForm() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    const validation = validatePassword(password);
+    if (!validation.isValid) {
+      setErrorMessage(`Your password doesn't meet the requirements yet: ${validation.errors.join("; ")}.`);
+      setStatus("error");
+      return;
+    }
     setStatus("submitting");
     const res = await fetch("/api/invite/accept", {
       method: "POST",
@@ -59,7 +67,8 @@ function SignupForm() {
         </div>
         <div>
           <label className="block text-sm font-medium mb-1 text-[var(--muted)]">Password</label>
-          <Input type="password" required placeholder="Set a password" value={password} onChange={e => setPassword(e.target.value)} />
+          <Input type="password" required placeholder="Set a password" autoComplete="new-password" aria-describedby="password-requirements" value={password} onChange={e => setPassword(e.target.value)} />
+          <div className="mt-3"><PasswordRequirements password={password} /></div>
         </div>
         <Button type="submit" className="w-full" disabled={status!=="ready" && status!=="error"}>Create Account</Button>
       </form>

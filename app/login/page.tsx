@@ -8,6 +8,8 @@ import { FaSignInAlt, FaUserPlus, FaEnvelope, FaLock, FaEye, FaEyeSlash } from "
 import AuthShell from "@/src/components/AuthShell";
 import Button from "@/src/components/ui/Button";
 import Input from "@/src/components/ui/Input";
+import PasswordRequirements from "@/src/components/PasswordRequirements";
+import { validatePassword } from "@/lib/password-validation";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -33,13 +35,14 @@ export default function LoginPage() {
           callbackUrl: "/dashboard" 
         });
         if (!result || result?.error) {
-          setError("Invalid email or password. Please try again.");
+          setError("Invalid email or password. If you just asked for a password reset, check that you finished choosing a new password from the email link.");
         } else {
           window.location.href = result.url || "/dashboard";
         }
       } else {
-        if (!password || password.length < 8) {
-          setError("Please use a password with at least 8 characters.");
+        const validation = validatePassword(password);
+        if (!validation.isValid) {
+          setError(`Your password doesn't meet the requirements yet: ${validation.errors.join("; ")}.`);
           return;
         }
         const res = await fetch("/api/auth/signup", {
@@ -117,6 +120,10 @@ export default function LoginPage() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@example.com"
+                    autoComplete="email"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
                     required
                   />
                 </div>
@@ -130,9 +137,10 @@ export default function LoginPage() {
                       type={showPassword ? "text" : "password"}
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      placeholder="Password (min 8 chars)"
+                      placeholder="Password"
+                      autoComplete={mode === 'signin' ? "current-password" : "new-password"}
+                      aria-describedby={mode === 'signup' ? "password-requirements" : undefined}
                       required={mode === 'signup'}
-                      minLength={8}
                     />
                     <button
                       type="button"
@@ -144,9 +152,10 @@ export default function LoginPage() {
                       {showPassword ? <FaEyeSlash /> : <FaEye />}
                     </button>
                   </div>
+                  {mode === 'signup' && <PasswordRequirements password={password} />}
                 </div>
                 {error && (
-                  <div className="p-5 bg-[var(--surface2)] border-2 border-[var(--pink)]/70 text-[var(--pink)] rounded-xl text-sm font-medium leading-relaxed">
+                  <div role="alert" className="p-5 bg-[var(--surface2)] border-2 border-[var(--pink)]/70 text-[var(--pink)] rounded-xl text-sm font-medium leading-relaxed">
                     {error}
                   </div>
                 )}

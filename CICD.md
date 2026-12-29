@@ -101,6 +101,7 @@ Rolling back code does **not** undo database migrations. For a migration problem
 - Render dashboard → service → **Logs** (live app and build output) and **Events** (deploy history).
 - Deploy status from the command line: `.\scripts\check-deploy.ps1`, or `GET https://api.render.com/v1/services/<id>/deploys?limit=5` with `Authorization: Bearer $RENDER_API_KEY`.
 - GitHub Actions runs: https://github.com/CapnSecurity/mixtape-battle/actions
+- **Authentication events** are single-line JSON records ([lib/auth-log.ts](lib/auth-log.ts)). In the Render log search, filter on `"type":"auth"`, or on one event such as `login_failed`. Each has a timestamp, `event`, `user` (a keyed `u_xxxxxxxx` reference, never the address), client `ip`, `ua`, and a `reason` for failures. Events: `login_success`, `login_failed`, `logout`, `auth_rate_limited`, `signup_created`, `invite_accepted`, `invite_invalid`, `reset_requested`, `reset_email_sent`, `reset_target_not_found`, `reset_token_invalid`, `password_rejected`, `password_changed`. `ip` is only the real client address if `TRUSTED_PROXY_HOPS` matches the proxy chain in front of the app. Render's log retention is short, so ship logs elsewhere if you need history.
 
 ## Troubleshooting
 

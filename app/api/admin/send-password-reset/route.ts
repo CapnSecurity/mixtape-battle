@@ -9,7 +9,9 @@ import { sanitizeError, logError, ErrorMessages } from '@/lib/error-handler';
 import { verifyCsrfToken, csrfErrorResponse } from '@/lib/csrf';
 import { readJsonObject } from '@/lib/http';
 import { userRef } from '@/lib/log';
-import { isValidEmail } from '@/lib/input-sanitization';
+import { logAuthEvent } from '@/lib/auth-log';
+import { parseEmail } from '@/lib/email';
+import { findUserByEmail } from '@/lib/find-user';
 
 export async function POST(req: NextRequest) {
   try {
@@ -38,14 +40,16 @@ export async function POST(req: NextRequest) {
       return csrfErrorResponse();
     }
 
-    const { email } = body;
-    if (!isValidEmail(email)) {
+    const email = parseEmail(body.email);
+    if (!email) {
       return NextResponse.json({ error: 'Invalid email' }, { status: 400 });
     }
+    const adminEmail = session.user.email ?? null;
 
     // Check if user exists
-    const user = await prisma.user.findUnique({ where: { email } });
+    const user = await findUserByEmail(email);
     if (!user) {
+      logAuthEvent('reset_target_not_found', { email, headers: req.headers, reason: 'no_such_user', level: 'warn', meta: { requestedBy: userRef(adminEmail) } });
       // Return success anyway to prevent account enumeration
       // Timing attack mitigation: still generate token and do work
       const dummyToken = randomBytes(32).toString('hex');
@@ -60,11 +64,12 @@ export async function POST(req: NextRequest) {
     // Store password reset token in DB
     await prisma.passwordReset.create({
       data: {
-        email,
+        email: user.email ?? email,
         token,
         expiresAt,
       },
     });
+    logAuthEvent('reset_requested', { email, headers: req.headers, meta: { requestedBy: userRef(adminEmail) } });
 
   // Email password reset link
   const baseUrl = process.env.NEXTAUTH_URL || 'http://localhost:3000';
@@ -102,7 +107,7 @@ export async function POST(req: NextRequest) {
   };
 
   await transporter.sendMail(mailOptions);
-  console.log('[SEND-RESET] Reset email sent to', userRef(email));
+  logAuthEvent('reset_email_sent', { email, headers: req.headers });
   return NextResponse.json({ ok: true });
   } catch (error: any) {
     logError('[SEND-RESET]', error);

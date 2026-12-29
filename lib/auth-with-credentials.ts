@@ -1,9 +1,11 @@
 import type { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
-import { prisma } from "./prisma";
 import bcrypt from "bcryptjs";
 import { randomBytes } from "crypto";
 import { debug, userRef } from "./log";
+import { logAuthEvent } from "./auth-log";
+import { normalizeEmail } from "./email";
+import { findUserByEmail } from "./find-user";
 
 // Real bcrypt hash of a random value, used to equalise timing when the account does not exist.
 const DUMMY_HASH = bcrypt.hashSync(randomBytes(16).toString("hex"), 10);
@@ -21,27 +23,33 @@ export const authOptions: NextAuthOptions = {
         email: { label: "Email", type: "email" },
         password: { label: "Password", type: "password" },
       },
-      async authorize(credentials) {
+      async authorize(credentials, req) {
         if (!credentials?.email || !credentials?.password) {
-          debug("[AUTH] Missing email or password");
+          logAuthEvent("login_failed", { headers: req?.headers, reason: "missing_credentials", level: "warn" });
           return null;
         }
-        const ref = userRef(credentials.email);
+        const email = normalizeEmail(credentials.email);
 
-        const user = await prisma.user.findUnique({ where: { email: credentials.email } });
+        const user = await findUserByEmail(email);
         // Always run a bcrypt comparison so response time does not reveal whether the account exists.
         const valid = await bcrypt.compare(credentials.password, user?.password ?? DUMMY_HASH);
         if (!user || !user.password || !valid) {
-          console.warn("[AUTH] Login failed for", ref);
+          const reason = !user ? "unknown_user" : !user.password ? "no_password_set" : "bad_password";
+          logAuthEvent("login_failed", { email, headers: req?.headers, reason, level: "warn" });
           return null;
         }
-        console.log("[AUTH] Login successful for", ref);
+        logAuthEvent("login_success", { email, headers: req?.headers });
         return { id: user.id, email: user.email, isAdmin: user.isAdmin };
       },
     }),
   ],
   pages: {
     signIn: "/login",
+  },
+  events: {
+    async signOut({ token }) {
+      logAuthEvent("logout", { email: (token?.email as string | undefined) ?? null });
+    },
   },
   secret: process.env.NEXTAUTH_SECRET,
   cookies: {
