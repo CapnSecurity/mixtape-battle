@@ -12,6 +12,8 @@ export async function middleware(req: NextRequest) {
     pathname === "/api/csp-report" ||
     pathname.startsWith("/_next") ||
     pathname.startsWith("/favicon") ||
+    pathname === "/icon.svg" ||
+    pathname.startsWith("/brand/") ||
     pathname === "/" ||
     pathname.startsWith("/login") ||
     pathname.startsWith("/signup")
