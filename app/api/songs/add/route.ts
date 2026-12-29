@@ -126,7 +126,7 @@ export async function POST(req: NextRequest) {
       lyrics: lyrics(sanitizedArtist, sanitizedTitle),
     };
 
-    // Create the song (the unused elo column keeps its schema default)
+    // Create the song
     const song = await prisma.song.create({
       data: {
         artist: sanitizedArtist,

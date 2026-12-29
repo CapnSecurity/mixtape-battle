@@ -30,8 +30,8 @@ function saveToCache(artist: string, title: string, data: any) {
 async function comprehensiveRetry() {
   const songsWithoutArt = await prisma.song.findMany({
     where: { albumArtUrl: null },
-    select: { id: true, artist: true, title: true, elo: true, album: true, releaseDate: true, decade: true },
-    orderBy: { elo: 'desc' },
+    select: { id: true, artist: true, title: true, album: true, releaseDate: true, decade: true },
+    orderBy: { artist: 'asc' },
   });
   
   console.log(`🔍 Comprehensive retry on ${songsWithoutArt.length} songs using multiple sources...\n`);
@@ -42,7 +42,7 @@ async function comprehensiveRetry() {
   const sources = { musicbrainz: 0, itunes: 0, lastfm: 0 };
 
   for (const song of songsWithoutArt) {
-    console.log(`\n[${song.id}] ${song.artist} - ${song.title} (ELO: ${Math.round(song.elo)})`);
+    console.log(`\n[${song.id}] ${song.artist} - ${song.title}`);
     
     let found = false;
     let result: any = null;

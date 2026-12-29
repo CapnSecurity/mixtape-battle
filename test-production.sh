@@ -8,7 +8,7 @@ BASE_URL="${1:-http://localhost:3000}"
 FAIL_COUNT=0
 PASS_COUNT=0
 
-echo "🧪 Mixtape Battle - Production Canary Tests"
+echo "🧪 The Mixtape Band Manager - Production Canary Tests"
 echo "=========================================="
 echo "Testing: $BASE_URL"
 echo ""
@@ -57,7 +57,7 @@ echo "📊 Basic Endpoints"
 echo "------------------"
 test_endpoint "Home page" "$BASE_URL/"
 test_endpoint "Login page" "$BASE_URL/login"
-test_endpoint "Battle page" "$BASE_URL/battle" "401"  # Should require auth
+test_endpoint "Removed battle page redirects" "$BASE_URL/battle" "307"
 test_json_endpoint "Health check" "$BASE_URL/api/health" "ok"
 echo ""
 
@@ -70,7 +70,6 @@ echo ""
 echo "🎵 Public API Endpoints"
 echo "-----------------------"
 test_json_endpoint "Songs list" "$BASE_URL/api/songs" "songs"
-test_endpoint "Battle next (unauthorized)" "$BASE_URL/api/battle/next" "401"
 echo ""
 
 echo "📄 Static Assets"

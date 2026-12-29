@@ -29,7 +29,7 @@ async function backfillAlbumArt(options: BackfillOptions = {}) {
     where: options.force ? {} : {
       albumArtUrl: null,
     },
-    orderBy: { elo: 'desc' }, // Process highest-rated songs first
+    orderBy: { artist: 'asc' },
     take: options.limit,
   });
 

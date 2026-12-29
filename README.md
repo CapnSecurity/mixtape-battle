@@ -1,4 +1,4 @@
-# The Mixtape
+# The Mixtape Band Manager
 
 A band management system: song library, setlists, practice tracking and readiness.
 
@@ -111,8 +111,22 @@ npm run dev
 - `/login` — Authentication
 
 The former battle system (`/battle`, `/results`, ELO scores, voting) was removed. `/battle` and `/results`
-redirect to `/songs`. The `BattleVote`, `BattlePairingHistory`, `BattleSkip` and `UserPreference` tables and
-`Song.elo` remain in the database, unused, so the removal is reversible without a migration.
+redirect to `/songs` so old bookmarks keep working. The migration `20261229180000_remove_battle_tables` drops
+the `BattleVote`, `BattlePairingHistory`, `BattleSkip` and `UserPreference` tables and the `Song.elo` column.
+
+### Removing the battle tables
+
+The drop is permanent and runs automatically on the next deploy (`scripts/start.sh` runs
+`prisma migrate deploy`). Take a backup of the production database first. This needs only Docker, not a local
+`psql`; set `PGURL` to the Render **External Database URL** for the session and don't commit it:
+
+```powershell
+$env:PGURL = Read-Host "External Database URL"
+docker run --rm -e PGURL=$env:PGURL -v "${PWD}:/out" postgres:16-alpine sh -c 'pg_dump -Fc -f /out/mixtape-before-battle-drop.dump "$PGURL"'
+Remove-Item Env:PGURL
+```
+
+Restore a table from it with `pg_restore --data-only -t '"BattleVote"'` style options if you ever need the votes back.
 
 Notes
 - This repo intentionally excludes local secrets and build artifacts via `.gitignore`.

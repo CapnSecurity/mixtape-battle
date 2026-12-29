@@ -7,7 +7,7 @@ set -e  # Exit on error
 ENV_FILE=".env.production"
 COMPOSE_FILE="docker-compose.production.yml"
 
-echo "🚀 Mixtape Battle - Production Deployment"
+echo "🚀 The Mixtape Band Manager - Production Deployment"
 echo "=========================================="
 echo ""
 

@@ -22,7 +22,7 @@ export async function fetchFromLastFm(artist: string, title: string): Promise<La
     
     const response = await fetch(url, {
       headers: {
-        'User-Agent': 'MixtapeBattle/1.0.0',
+        'User-Agent': 'MixtapeBandManager/1.0.0',
       },
     });
 

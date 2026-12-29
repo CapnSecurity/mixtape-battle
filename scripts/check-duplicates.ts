@@ -31,7 +31,6 @@ async function checkDuplicates() {
         },
         select: {
           id: true,
-          elo: true,
           createdAt: true,
         },
         orderBy: {
@@ -40,7 +39,7 @@ async function checkDuplicates() {
       });
       
       songs.forEach((song, idx) => {
-        console.log(`    [${song.id}] ELO: ${song.elo.toFixed(0)}, Created: ${song.createdAt.toISOString().split('T')[0]}${idx === 0 ? ' ← KEEP' : ' ← DELETE?'}`);
+        console.log(`    [${song.id}] Created: ${song.createdAt.toISOString().split('T')[0]}${idx === 0 ? ' ← KEEP' : ' ← DELETE?'}`);
       });
     }
     

@@ -1,6 +1,6 @@
 # Git Workflow & Development Process
 
-How changes get from a branch to production for Mixtape Battle. Deployment details are in [CICD.md](CICD.md).
+How changes get from a branch to production for The Mixtape Band Manager. Deployment details are in [CICD.md](CICD.md).
 
 ## Branch Structure
 
@@ -72,7 +72,7 @@ Use **Conventional Commits**. The PR title becomes the squash commit message, so
 | Type | Purpose | Example |
 |------|---------|---------|
 | `feat` | New feature | `feat(auth): Add password policy enforcement` |
-| `fix` | Bug fix | `fix(battle): Correct vote counting logic` |
+| `fix` | Bug fix | `fix(setlist): Correct song ordering after a move` |
 | `security` | Security improvement | `security(session): Reduce JWT expiration` |
 | `refactor` | Code restructure | `refactor(api): Simplify rate limiting` |
 | `docs` | Documentation only | `docs(README): Update deployment instructions` |

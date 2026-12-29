@@ -69,7 +69,7 @@ export async function PATCH(
         artist: artist.trim(),
         album: albumCheck.value?.trim() || null,
         releaseDate: year,
-        // battle weighting prefers the stored decade, so keep it in step with the year; without a
+        // the song browser filters by the stored decade, so keep it in step with the year; without a
         // year, leave any existing decade untouched
         ...(year !== null ? { decade: Math.floor(year / 10) * 10 } : {}),
         genre: genreCheck.value?.trim() || null,
