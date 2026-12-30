@@ -1,61 +1,42 @@
 import Link from "next/link";
-import Button from "@/src/components/ui/Button";
-import ThemeIcon from "@/src/components/ThemeIcon";
+import ThemeIcon, { type ThemeIconName } from "@/src/components/ThemeIcon";
+
+type Tile = { icon: ThemeIconName; title: string; text: string; href?: string };
+
+const TILES: Tile[] = [
+  { icon: "crate", title: "Browse Songs", text: "Dig through the whole song library.", href: "/songs" },
+  { icon: "cube", title: "Learn", text: "Guitar tabs, bass tabs, lyrics, and videos for every song." },
+  { icon: "cassette", title: "Setlist", text: "Build and order the setlist, with notes for each song.", href: "/setlist" },
+  { icon: "boombox", title: "Practice", text: "Track readiness and practice progress for every member." },
+];
+
+const TILE_CLASS =
+  "block h-full p-8 rounded-2xl border border-[var(--ring)]/30 bg-[var(--surface)]/90 shadow-[var(--shadow)]";
 
 export default async function Home() {
   return (
     <div className="min-h-screen text-[var(--text)]">
-      {/* Hero Section: the artwork behind the page carries the title, so content starts below it */}
+      {/* The artwork behind the page carries the title, so the tiles start below it */}
       <section className="pt-[max(21vw,30vh)] pb-24 px-4 md:px-8">
-        <div className="max-w-4xl mx-auto">
-          <div className="text-center">
-            <p className="text-3xl md:text-4xl font-semibold text-white! mb-3 [text-shadow:0_2px_10px_rgba(0,0,0,0.9)]">
-              Collaborate. Learn. Perform.
-            </p>
-            <p className="text-lg text-white! mb-12 max-w-2xl mx-auto leading-relaxed [text-shadow:0_2px_8px_rgba(0,0,0,0.9)]">
-              Everything your band needs in one place: the song library, setlists and practice tracking.
-            </p>
-
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button asChild>
-                <Link href="/songs">Browse Songs</Link>
-              </Button>
-              <Button asChild variant="surface">
-                <Link href="/setlist">View Setlist</Link>
-              </Button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Feature Cards Section */}
-      <section className="py-24 px-4 md:px-8 bg-[var(--surface)]/60">
-        <div className="max-w-6xl mx-auto">
-          <div className="grid md:grid-cols-3 gap-8">
-            <div className="p-8 rounded-2xl border border-[var(--ring)]/15 bg-[var(--surface)]/70">
-              <ThemeIcon name="cube" size={64} className="mb-4" />
-              <h3 className="text-2xl font-bold text-[var(--text)] mb-2">Learn</h3>
-              <p className="text-[var(--muted)]">
-                Guitar tabs, bass tabs, lyrics, and videos for every song.
-              </p>
-            </div>
-
-            <div className="p-8 rounded-2xl border border-[var(--ring)]/15 bg-[var(--surface)]/70">
-              <ThemeIcon name="cassette" size={64} className="mb-4" />
-              <h3 className="text-2xl font-bold text-[var(--text)] mb-2">Setlist</h3>
-              <p className="text-[var(--muted)]">
-                Build and order the setlist, with notes for each song.
-              </p>
-            </div>
-
-            <div className="p-8 rounded-2xl border border-[var(--ring)]/15 bg-[var(--surface)]/70">
-              <ThemeIcon name="boombox" size={64} className="mb-4" />
-              <h3 className="text-2xl font-bold text-[var(--text)] mb-2">Practice</h3>
-              <p className="text-[var(--muted)]">
-                Track readiness and practice progress for every member.
-              </p>
-            </div>
-          </div>
+        <div className="max-w-6xl mx-auto grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {TILES.map((tile) => {
+            const body = (
+              <>
+                <ThemeIcon name={tile.icon} size={64} className="mb-4" />
+                <h3 className="text-2xl font-bold text-[var(--text)] mb-2">{tile.title}</h3>
+                <p className="text-[var(--muted)]">{tile.text}</p>
+              </>
+            );
+            return tile.href ? (
+              <Link key={tile.title} href={tile.href} className={`${TILE_CLASS} hover:bg-[var(--surface)] transition`}>
+                {body}
+              </Link>
+            ) : (
+              <div key={tile.title} className={TILE_CLASS}>
+                {body}
+              </div>
+            );
+          })}
         </div>
       </section>
     </div>
