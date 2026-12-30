@@ -10,10 +10,11 @@ export default function RootLayoutContent({
   return (
     <SessionProvider>
       {/* Site-wide backdrop: one fixed layer so every page shares the same background */}
-      <div aria-hidden="true" className="fixed inset-0 z-0 overflow-hidden pointer-events-none">
+      {/* Starts below the sticky navbar (h-16) so the artwork's title is never covered by it */}
+      <div aria-hidden="true" className="fixed inset-x-0 bottom-0 top-16 z-0 overflow-hidden pointer-events-none">
         <div
-          className="absolute inset-0 bg-cover bg-center blur-2xl scale-110 saturate-150"
-          style={{ backgroundImage: "url(/brand/mixtape.png)" }}
+          className="absolute inset-0 bg-cover bg-center"
+          style={{ backgroundImage: "url(/brand/mixtape.png?v=2)" }}
         />
         <div className="absolute inset-0 bg-[linear-gradient(180deg,var(--overlay),var(--overlay-strong))]" />
       </div>

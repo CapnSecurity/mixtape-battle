@@ -4,14 +4,11 @@ import Button from "@/src/components/ui/Button";
 export default async function Home() {
   return (
     <div className="min-h-screen text-[var(--text)]">
-      {/* Hero Section */}
-      <section className="py-24 px-4 md:px-8">
+      {/* Hero Section: the artwork behind the page carries the title, so content starts below it */}
+      <section className="pt-[30vh] pb-24 px-4 md:px-8">
         <div className="max-w-4xl mx-auto">
           <div className="text-center">
-            <h1 className="text-6xl md:text-7xl font-bold text-[var(--text)] mb-4">
-              Mixtape
-            </h1>
-            <p className="text-2xl text-[var(--muted)] mb-2">
+            <p className="text-3xl md:text-4xl font-semibold text-[var(--text)] mb-3 drop-shadow-lg">
               Collaborate. Learn. Perform.
             </p>
             <p className="text-lg text-[var(--muted)] mb-12 max-w-2xl mx-auto leading-relaxed">

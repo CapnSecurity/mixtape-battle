@@ -39,10 +39,6 @@ export default function ForgotPasswordPage() {
   return (
     <AuthShell>
       <div className="w-full max-w-xl">
-        <div className="text-center mb-16">
-          <div className="text-7xl mb-4">🎵</div>
-          <h1 className="text-6xl font-bold text-[var(--text)] mb-3">Mixtape</h1>
-        </div>
         <div className="p-10 sm:p-12 rounded-3xl border border-[var(--ring)]/30 bg-[var(--surface)]/90 shadow-[var(--shadow)] backdrop-blur-xl">
           <h2 className="text-3xl font-bold text-[var(--text)] mb-4 flex items-center gap-3">
             <FaKey className="text-[var(--gold)] text-2xl" /> Forgot Password
