@@ -24,7 +24,7 @@ jobs:
   static-checks:
     name: Lint, types, unit tests
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -45,7 +45,7 @@ jobs:
   dependency-audit:
     name: Dependency audit
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -75,7 +75,7 @@ jobs:
   secret-scan:
     name: Secret scan (Gitleaks)
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -132,7 +132,7 @@ jobs:
     name: Production build + smoke tests
     needs: [static-checks, dependency-audit, secret-scan, sast]
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
     services:
       postgres:
         image: postgres:16-alpine
@@ -174,9 +174,9 @@ jobs:
 
   docker-build:
     name: Docker image build (no push)
-    needs: [integration]
+    # Independent of the smoke tests, so it runs alongside them instead of after them.
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -187,9 +187,11 @@ jobs:
   # One stable status to require in branch protection / rulesets.
   all-required-checks:
     name: All required checks
-    if: ${{ always() }}
+    # `always()` would keep this job queued (waiting for a runner) even after the run is cancelled.
+    if: ${{ !cancelled() }}
     needs: [static-checks, dependency-audit, secret-scan, sast, integration, docker-build]
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Fail unless every required job succeeded
         run: |
