@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, Suspense } from "react";
-import { useSession } from "next-auth/react";
+import { useSession, signIn } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Button from "@/src/components/ui/Button";
 import Input from "@/src/components/ui/Input";
@@ -113,13 +113,28 @@ function SettingsContent() {
         return;
       }
 
+      const newPassword = password;
       setSuccess(true);
       setPassword("");
       setConfirmPassword("");
-      
-      // Redirect to login if using reset token, otherwise dashboard
+
+      if (resetToken) {
+        // Sign in with the new password through the normal credentials flow
+        const result = await signIn("credentials", {
+          email: tokenEmail,
+          password: newPassword,
+          redirect: false,
+          callbackUrl: "/dashboard",
+        });
+        setTimeout(() => {
+          if (result && !result.error) window.location.href = result.url || "/dashboard";
+          else router.push("/login");
+        }, 1500);
+        return;
+      }
+
       setTimeout(() => {
-        router.push(resetToken ? "/login" : "/dashboard");
+        router.push("/dashboard");
       }, 2000);
     } catch (err) {
       setError("An unexpected error occurred");
@@ -314,7 +329,7 @@ function SettingsContent() {
 
             {success && (
               <div className="p-5 bg-[var(--surface2)] border-2 border-[var(--gold)]/70 text-[var(--gold)] rounded-xl text-sm font-medium leading-relaxed flex items-center gap-2">
-                <FaCheck /> Password set successfully! {resetToken ? "Redirecting to login..." : "Redirecting to dashboard..."}
+                <FaCheck /> Password set successfully! {resetToken ? "Signing you in..." : "Redirecting to dashboard..."}
               </div>
             )}
 
