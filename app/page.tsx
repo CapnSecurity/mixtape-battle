@@ -5,9 +5,9 @@ type Tile = { icon: ThemeIconName; title: string; text: string; href?: string };
 
 const TILES: Tile[] = [
   { icon: "crate", title: "Browse Songs", text: "Dig through the whole song library.", href: "/songs" },
-  { icon: "cube", title: "Learn", text: "Guitar tabs, bass tabs, lyrics, and videos for every song." },
+  { icon: "cube", title: "Learn", text: "Guitar tabs, bass tabs, lyrics, and videos for every song.", href: "/songs" },
   { icon: "cassette", title: "Setlist", text: "Build and order the setlist, with notes for each song.", href: "/setlist" },
-  { icon: "boombox", title: "Practice", text: "Track readiness and practice progress for every member." },
+  { icon: "boombox", title: "Practice", text: "Track readiness and practice progress for every member.", href: "/woodshed" },
 ];
 
 const TILE_CLASS =
