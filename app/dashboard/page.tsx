@@ -6,17 +6,17 @@ import Button from "@/src/components/ui/Button";
 
 export default function DashboardPage() {
   const { data: session } = useSession();
+  const rawName = session?.user?.name || session?.user?.email?.split('@')[0] || 'friend';
+  const displayName = rawName.replace(/(^|[\s._-])(\p{L})/gu, (_, sep: string, ch: string) => sep + ch.toUpperCase());
 
   return (
-    <div className="min-h-screen px-6 py-16">
+    <div className="min-h-screen px-6 pt-[30vh] pb-16">
       <div className="max-w-4xl mx-auto">
-        {/* Header */}
-        <div className="text-center mb-16">
-          <div className="text-7xl mb-6">🎵</div>
-          <h1 className="text-6xl font-bold text-[var(--text)] mb-4">The Mixtape</h1>
-          <p className="text-[var(--muted)] text-xl">
-            Welcome back, {session?.user?.name || session?.user?.email?.split('@')[0] || 'friend'}
-          </p>
+        {/* Header: the artwork behind the page carries the site title */}
+        <div className="text-center mb-12">
+          <h1 className="text-5xl md:text-6xl font-bold text-[var(--text)] drop-shadow-[0_2px_12px_rgba(0,0,0,0.8)]">
+            Welcome back, {displayName}
+          </h1>
         </div>
 
         {/* Menu Grid */}
