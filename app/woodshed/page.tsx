@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 import Button from "@/src/components/ui/Button";
+import ThemeIcon from "@/src/components/ThemeIcon";
 import { useCsrfToken } from "@/lib/use-csrf";
 import { spotify, allMusic } from "@/lib/links";
 
@@ -116,7 +117,7 @@ export default function WoodshedPage() {
   }
 
   async function removeFromList(id: string) {
-    if (!confirm("Remove this song from your woodshed?")) return;
+    if (!confirm("Remove this song from your Riffs of Steel list?")) return;
     if (!csrfToken) return;
 
     try {
@@ -179,8 +180,8 @@ export default function WoodshedPage() {
       <div className="max-w-6xl mx-auto">
         {/* Header */}
         <div className="text-center mb-8 md:mb-12">
-          <h1 className="text-4xl md:text-6xl font-bold mb-4 text-[var(--text)]">
-            🪵 The Woodshed
+          <h1 className="text-4xl md:text-6xl font-bold mb-4 text-[var(--text)] flex items-center justify-center gap-4">
+            <ThemeIcon name="boombox" size={72} /> Riffs of Steel
           </h1>
           <p className="text-lg md:text-xl text-[var(--muted)] max-w-2xl mx-auto">
             Your personal practice tracker. Master your craft, one song at a time.
@@ -194,9 +195,9 @@ export default function WoodshedPage() {
           </div>
         ) : practiceList.length === 0 ? (
           <div className="text-center py-12">
-            <div className="text-6xl mb-4">🪵</div>
+            <ThemeIcon name="boombox" size={110} className="mb-4" />
             <h2 className="text-2xl font-bold text-[var(--text)] mb-2">
-              Your woodshed is empty
+              Your Riffs of Steel list is empty
             </h2>
             <p className="text-[var(--muted)] mb-6">
               Add songs from the song library to start tracking your practice.
@@ -407,7 +408,7 @@ export default function WoodshedPage() {
                           onClick={() => removeFromList(item.id)}
                           className="w-full py-2 bg-[var(--surface2)] hover:bg-red-900/20 border border-[var(--ring)]/20 hover:border-red-500/50 rounded-lg text-sm font-semibold text-[var(--muted)] hover:text-red-400 transition"
                         >
-                          Remove from Woodshed
+                          Remove from Riffs of Steel
                         </button>
                       </div>
                     ))}

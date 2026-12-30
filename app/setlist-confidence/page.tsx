@@ -20,6 +20,7 @@ import Link from "next/link";
 import { prisma } from "../../lib/prisma";
 import ReadinessIcon from "@/src/components/ReadinessIcon";
 import AddToWoodshed from "@/src/components/AddToWoodshed";
+import ThemeIcon from "@/src/components/ThemeIcon";
 
 export const dynamic = 'force-dynamic';
 
@@ -293,7 +294,7 @@ export default async function SetlistConfidencePage() {
           </div>
         ) : (
           <div className="rounded-2xl border border-[var(--ring)]/20 bg-[var(--surface)]/80 shadow-[var(--shadow)] p-12 text-center">
-            <div className="text-6xl mb-4">🎵</div>
+            <ThemeIcon name="vinyl" size={96} className="mb-4" />
             <h2 className="text-3xl font-bold text-[var(--text)] mb-4">
               No Songs Yet
             </h2>
@@ -337,15 +338,15 @@ export default async function SetlistConfidencePage() {
         <div className="mt-8 flex flex-wrap gap-4 justify-center">
           <Link
             href="/songs"
-            className="px-6 py-3 bg-[var(--surface)] hover:bg-[var(--surface2)] border border-[var(--ring)]/20 rounded-xl text-[var(--text)] font-semibold transition"
+            className="px-6 py-3 bg-[var(--surface)] hover:bg-[var(--surface2)] border border-[var(--ring)]/20 rounded-xl text-[var(--text)] font-semibold transition inline-flex items-center gap-2"
           >
-            🎵 Browse Songs
+            <ThemeIcon name="guitar" size={26} /> Browse Songs
           </Link>
           <Link
             href="/setlist"
-            className="px-6 py-3 bg-[linear-gradient(135deg,var(--gold),var(--pink))] hover:opacity-90 rounded-xl text-[var(--bg)] font-semibold transition"
+            className="px-6 py-3 bg-[linear-gradient(135deg,var(--gold),var(--pink))] hover:opacity-90 rounded-xl text-[var(--bg)] font-semibold transition inline-flex items-center gap-2"
           >
-            📋 Setlist
+            <ThemeIcon name="cassette" size={26} /> Setlist
           </Link>
         </div>
       </div>

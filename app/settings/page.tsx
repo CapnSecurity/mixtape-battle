@@ -9,6 +9,7 @@ import { FaLock, FaCheck, FaCog } from "react-icons/fa";
 import { useCsrfToken, withCsrfToken } from "@/lib/use-csrf";
 import { validatePassword } from "@/lib/password-validation";
 import PasswordRequirements from "@/src/components/PasswordRequirements";
+import ThemeIcon from "@/src/components/ThemeIcon";
 
 function SettingsContent() {
   const { data: session, status } = useSession();
@@ -192,7 +193,7 @@ function SettingsContent() {
       <div className="max-w-2xl mx-auto">
         {/* Header */}
         <div className="text-center mb-12">
-          <div className="text-6xl mb-4">⚙️</div>
+          <ThemeIcon name="mixer" size={96} className="mb-4" />
           <h1 className="text-5xl font-bold text-[var(--text)] mb-3">
             {resetToken ? "Reset Your Password" : "Account Settings"}
           </h1>

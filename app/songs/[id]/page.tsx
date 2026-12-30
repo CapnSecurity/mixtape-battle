@@ -5,6 +5,7 @@ import Button from "@/src/components/ui/Button";
 import Comments from "@/src/components/Comments";
 import SongDetailClient from "@/src/components/SongDetailClient";
 import AddToWoodshed from "@/src/components/AddToWoodshed";
+import ThemeIcon from "@/src/components/ThemeIcon";
 import { SetlistButton } from "@/app/components/SetlistButton";
 import { EditSongButton } from "@/app/components/EditSongButton";
 import { DeleteSongButton } from "@/app/components/DeleteSongButton";
@@ -34,7 +35,7 @@ export default async function SongPage({ params }: { params: Params }) {
     return (
       <div className="min-h-screen flex items-center justify-center px-4 text-[var(--text)]">
         <div className="bg-[var(--surface)] rounded-2xl shadow-[var(--shadow)] p-8 text-center max-w-md border border-[var(--ring)]/20">
-          <div className="text-5xl mb-4">🎵</div>
+          <ThemeIcon name="vinyl" size={72} className="mb-4" />
           <h1 className="text-3xl font-bold text-[var(--text)] mb-4">
             Song Not Found
           </h1>

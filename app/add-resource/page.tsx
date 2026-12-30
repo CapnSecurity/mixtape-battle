@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { useSession } from 'next-auth/react';
 import Input from '@/src/components/ui/Input';
 import Button from '@/src/components/ui/Button';
+import ThemeIcon from '@/src/components/ThemeIcon';
 import { useCsrfToken, withCsrfToken } from '@/lib/use-csrf';
 
 export default function AddSongResourcePage() {
@@ -109,9 +110,9 @@ export default function AddSongResourcePage() {
         <div className="space-y-3">
           <a 
             href="/songs" 
-            className="block w-full py-3 px-4 rounded-lg bg-gradient-to-r from-[var(--accent)] to-[var(--accent-secondary)] text-white font-semibold text-center hover:opacity-90 transition-opacity"
+            className="flex items-center justify-center gap-2 w-full py-3 px-4 rounded-lg bg-gradient-to-r from-[var(--accent)] to-[var(--accent-secondary)] text-white font-semibold text-center hover:opacity-90 transition-opacity"
           >
-            🎸 Browse Songs
+            <ThemeIcon name="guitar" size={24} /> Browse Songs
           </a>
         </div>
       </div>
