@@ -4,6 +4,7 @@ import { useSession } from 'next-auth/react';
 import { useCsrfToken } from '@/lib/use-csrf';
 import { useState, useEffect } from 'react';
 import Button from '@/src/components/ui/Button';
+import ThemeIcon from '@/src/components/ThemeIcon';
 
 interface SetlistButtonProps {
   songId: number;
@@ -96,7 +97,7 @@ export function SetlistButton({ songId, variant = 'button' }: SetlistButtonProps
           isInSetlist ? 'Remove from setlist' : 'Add to setlist'
         }
       >
-        {isLoading ? '⏳' : '📋'}
+        {isLoading ? '⏳' : <ThemeIcon name="cassette" size={26} />}
       </button>
     );
   }

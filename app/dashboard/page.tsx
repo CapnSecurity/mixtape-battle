@@ -3,6 +3,7 @@
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 import Button from "@/src/components/ui/Button";
+import ThemeIcon from "@/src/components/ThemeIcon";
 
 export default function DashboardPage() {
   const { data: session } = useSession();
@@ -22,7 +23,7 @@ export default function DashboardPage() {
           {/* Setlist */}
           <Link href="/setlist" className="group">
             <div className="p-8 rounded-3xl border border-[var(--ring)]/30 bg-[var(--surface)]/90 shadow-[var(--shadow)] hover:bg-[var(--surface)] transition">
-              <div className="text-5xl mb-4">📋</div>
+              <ThemeIcon name="cassette" size={72} className="mb-4" />
               <h2 className="text-2xl font-bold text-[var(--text)] mb-2">Setlist</h2>
               <p className="text-[var(--muted)]">
                 Build and order the band's setlist
@@ -30,11 +31,11 @@ export default function DashboardPage() {
             </div>
           </Link>
 
-          {/* Woodshed */}
+          {/* Riffs of Steel (practice tracker, route /woodshed) */}
           <Link href="/woodshed" className="group">
             <div className="p-8 rounded-3xl border border-[var(--ring)]/30 bg-[var(--surface)]/90 shadow-[var(--shadow)] hover:bg-[var(--surface)] transition">
-              <div className="text-5xl mb-4">🪵</div>
-              <h2 className="text-2xl font-bold text-[var(--text)] mb-2">Woodshed</h2>
+              <ThemeIcon name="boombox" size={72} className="mb-4" />
+              <h2 className="text-2xl font-bold text-[var(--text)] mb-2">Riffs of Steel</h2>
               <p className="text-[var(--muted)]">
                 Track the songs you're practicing
               </p>
@@ -44,7 +45,7 @@ export default function DashboardPage() {
           {/* Songs */}
           <Link href="/songs" className="group">
             <div className="p-8 rounded-3xl border border-[var(--ring)]/30 bg-[var(--surface)]/90 shadow-[var(--shadow)] hover:bg-[var(--surface)] transition">
-              <div className="text-5xl mb-4">🎸</div>
+              <ThemeIcon name="guitar" size={72} className="mb-4" />
               <h2 className="text-2xl font-bold text-[var(--text)] mb-2">Songs</h2>
               <p className="text-[var(--muted)]">
                 Browse and manage your song library
@@ -55,7 +56,7 @@ export default function DashboardPage() {
           {/* Invite */}
           <Link href="/admin" className="group">
             <div className="p-8 rounded-3xl border border-[var(--ring)]/30 bg-[var(--surface)]/90 shadow-[var(--shadow)] hover:bg-[var(--surface)] transition">
-              <div className="text-5xl mb-4">👥</div>
+              <ThemeIcon name="sunglasses" size={72} className="mb-4" />
               <h2 className="text-2xl font-bold text-[var(--text)] mb-2">Admin</h2>
               <p className="text-[var(--muted)]">
                 Invite band members and manage users
@@ -66,7 +67,7 @@ export default function DashboardPage() {
           {/* Settings */}
           <Link href="/settings" className="group">
             <div className="p-8 rounded-3xl border border-[var(--ring)]/30 bg-[var(--surface)]/90 shadow-[var(--shadow)] hover:bg-[var(--surface)] transition">
-              <div className="text-5xl mb-4">⚙️</div>
+              <ThemeIcon name="mixer" size={72} className="mb-4" />
               <h2 className="text-2xl font-bold text-[var(--text)] mb-2">Settings</h2>
               <p className="text-[var(--muted)]">
                 Manage your account and username

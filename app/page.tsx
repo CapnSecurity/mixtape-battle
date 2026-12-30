@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Button from "@/src/components/ui/Button";
+import ThemeIcon from "@/src/components/ThemeIcon";
 
 export default async function Home() {
   return (
@@ -32,7 +33,7 @@ export default async function Home() {
         <div className="max-w-6xl mx-auto">
           <div className="grid md:grid-cols-3 gap-8">
             <div className="p-8 rounded-2xl border border-[var(--ring)]/15 bg-[var(--surface)]/70">
-              <div className="text-4xl mb-4">📚</div>
+              <ThemeIcon name="cube" size={64} className="mb-4" />
               <h3 className="text-2xl font-bold text-[var(--text)] mb-2">Learn</h3>
               <p className="text-[var(--muted)]">
                 Guitar tabs, bass tabs, lyrics, and videos for every song.
@@ -40,7 +41,7 @@ export default async function Home() {
             </div>
 
             <div className="p-8 rounded-2xl border border-[var(--ring)]/15 bg-[var(--surface)]/70">
-              <div className="text-4xl mb-4">📋</div>
+              <ThemeIcon name="cassette" size={64} className="mb-4" />
               <h3 className="text-2xl font-bold text-[var(--text)] mb-2">Setlist</h3>
               <p className="text-[var(--muted)]">
                 Build and order the setlist, with notes for each song.
@@ -48,7 +49,7 @@ export default async function Home() {
             </div>
 
             <div className="p-8 rounded-2xl border border-[var(--ring)]/15 bg-[var(--surface)]/70">
-              <div className="text-4xl mb-4">🪵</div>
+              <ThemeIcon name="boombox" size={64} className="mb-4" />
               <h3 className="text-2xl font-bold text-[var(--text)] mb-2">Practice</h3>
               <p className="text-[var(--muted)]">
                 Track readiness and practice progress for every member.

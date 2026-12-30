@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import { useCsrfToken } from "@/lib/use-csrf";
+import ThemeIcon from "@/src/components/ThemeIcon";
 
 type AddToWoodshedProps = {
   songId: number;
@@ -111,8 +112,8 @@ export default function AddToWoodshed({
     return (
       <div className={className}>
         {variant === "icon" ? (
-          <button className="text-2xl opacity-50" disabled>
-            🪵
+          <button className="opacity-50" disabled>
+            <ThemeIcon name="boombox" size={32} />
           </button>
         ) : variant === "compact" ? (
           <button 
@@ -139,12 +140,12 @@ export default function AddToWoodshed({
       <button
         onClick={isInWoodshed ? removeFromWoodshed : addToWoodshed}
         disabled={actionLoading || csrfLoading || !csrfToken}
-        className={`text-2xl transition hover:scale-110 ${
+        className={`transition hover:scale-110 ${
           isInWoodshed ? "opacity-100" : "opacity-50 hover:opacity-100"
         } ${(actionLoading || csrfLoading) ? "cursor-not-allowed animate-pulse" : ""} ${className}`}
-        title={isInWoodshed ? "Remove from Woodshed" : "Add to Woodshed"}
+        title={isInWoodshed ? "Remove from Riffs of Steel" : "Add to Riffs of Steel"}
       >
-        🪵
+        <ThemeIcon name="boombox" size={32} />
       </button>
     );
   }
@@ -155,13 +156,17 @@ export default function AddToWoodshed({
       <button
         onClick={isInWoodshed ? removeFromWoodshed : addToWoodshed}
         disabled={actionLoading || csrfLoading || !csrfToken}
-        className={`px-2 py-1 rounded-lg text-xs font-semibold transition ${
+        className={`px-2 py-1 rounded-lg text-xs font-semibold transition inline-flex items-center gap-1 ${
           isInWoodshed
             ? "bg-[var(--gold)]/20 text-[var(--gold)] hover:bg-[var(--gold)]/30"
             : "bg-[var(--surface2)] text-[var(--text)] hover:bg-[var(--surface)]"
         } ${(actionLoading || csrfLoading) ? "cursor-not-allowed opacity-50" : ""} ${className}`}
       >
-        {(actionLoading || csrfLoading) ? "..." : isInWoodshed ? "🪵 In Woodshed" : "🪵 Add"}
+        {(actionLoading || csrfLoading) ? "..." : (
+          <>
+            <ThemeIcon name="boombox" size={18} /> {isInWoodshed ? "In Riffs of Steel" : "Add"}
+          </>
+        )}
       </button>
     );
   }
@@ -180,9 +185,9 @@ export default function AddToWoodshed({
       {(actionLoading || csrfLoading) ? (
         "Loading..."
       ) : isInWoodshed ? (
-        <>✓ In Woodshed</>
+        <>✓ In Riffs of Steel</>
       ) : (
-        <>🪵 Add to Woodshed</>
+        <span className="inline-flex items-center gap-2"><ThemeIcon name="boombox" size={22} /> Add to Riffs of Steel</span>
       )}
     </button>
   );

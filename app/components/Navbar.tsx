@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useSession, signOut } from "next-auth/react";
 import Button from "@/src/components/ui/Button";
+import ThemeIcon from "@/src/components/ThemeIcon";
 
 export default function Navbar() {
   const { data: session, status } = useSession();
@@ -12,7 +13,7 @@ export default function Navbar() {
         <div className="flex justify-between items-center h-16">
           {/* Logo */}
           <Link href="/" className="flex-shrink-0 flex items-center gap-3">
-            <div className="text-2xl font-bold">🎵</div>
+            <ThemeIcon name="vinyl" size={36} />
             <div>
               <span className="text-lg md:text-xl font-bold text-[var(--text)] font-serif">
                 Mixtape
@@ -29,35 +30,35 @@ export default function Navbar() {
               href="/setlist"
               className="text-[var(--muted)] hover:text-[var(--text)] transition font-medium flex items-center gap-2 min-h-[44px]"
             >
-              <span>📋</span> Setlist
+              <ThemeIcon name="cassette" size={28} /> Setlist
             </Link>
             {session && (
               <Link
                 href="/woodshed"
                 className="text-[var(--muted)] hover:text-[var(--text)] transition font-medium flex items-center gap-2 min-h-[44px]"
               >
-                <span>🪵</span> Woodshed
+                <ThemeIcon name="boombox" size={28} /> Riffs of Steel
               </Link>
             )}
             <Link
               href="/songs"
               className="text-[var(--muted)] hover:text-[var(--text)] transition font-medium flex items-center gap-2 min-h-[44px]"
             >
-              <span>🎸</span> Songs
+              <ThemeIcon name="guitar" size={28} /> Songs
             </Link>
             {session && (
               <Link
                 href="/settings"
                 className="text-[var(--muted)] hover:text-[var(--text)] transition font-medium flex items-center gap-2 min-h-[44px]"
               >
-                <span>⚙️</span> Settings
+                <ThemeIcon name="mixer" size={28} /> Settings
               </Link>
             )}
             <Link
               href="/admin"
               className="text-[var(--muted)] hover:text-[var(--text)] transition font-medium flex items-center gap-2 min-h-[44px]"
             >
-              <span>👥</span> Admin
+              <ThemeIcon name="sunglasses" size={28} /> Admin
             </Link>
           </div>
 
@@ -116,7 +117,7 @@ export default function Navbar() {
             href="/setlist" 
             className="text-[var(--muted)] hover:text-[var(--text)] transition flex items-center gap-1.5 whitespace-nowrap px-3 py-2 rounded-lg hover:bg-[var(--surface)] min-h-[44px] flex-shrink-0"
           >
-            <span className="text-lg">📋</span> 
+            <ThemeIcon name="cassette" size={26} />
             <span className="text-sm font-medium">Setlist</span>
           </Link>
           {session && (
@@ -124,15 +125,15 @@ export default function Navbar() {
               href="/woodshed" 
               className="text-[var(--muted)] hover:text-[var(--text)] transition flex items-center gap-1.5 whitespace-nowrap px-3 py-2 rounded-lg hover:bg-[var(--surface)] min-h-[44px] flex-shrink-0"
             >
-              <span className="text-lg">🪵</span> 
-              <span className="text-sm font-medium">Woodshed</span>
+              <ThemeIcon name="boombox" size={26} />
+              <span className="text-sm font-medium">Riffs of Steel</span>
             </Link>
           )}
           <Link 
             href="/songs" 
             className="text-[var(--muted)] hover:text-[var(--text)] transition flex items-center gap-1.5 whitespace-nowrap px-3 py-2 rounded-lg hover:bg-[var(--surface)] min-h-[44px] flex-shrink-0"
           >
-            <span className="text-lg">🎸</span> 
+            <ThemeIcon name="guitar" size={26} />
             <span className="text-sm font-medium">Songs</span>
           </Link>
           {session && (
@@ -140,7 +141,7 @@ export default function Navbar() {
               href="/settings" 
               className="text-[var(--muted)] hover:text-[var(--text)] transition flex items-center gap-1.5 whitespace-nowrap px-3 py-2 rounded-lg hover:bg-[var(--surface)] min-h-[44px] flex-shrink-0"
             >
-              <span className="text-lg">⚙️</span> 
+              <ThemeIcon name="mixer" size={26} />
               <span className="text-sm font-medium">Settings</span>
             </Link>
           )}
@@ -148,7 +149,7 @@ export default function Navbar() {
             href="/admin" 
             className="text-[var(--muted)] hover:text-[var(--text)] transition flex items-center gap-1.5 whitespace-nowrap px-3 py-2 rounded-lg hover:bg-[var(--surface)] min-h-[44px] flex-shrink-0"
           >
-            <span className="text-lg">👥</span> 
+            <ThemeIcon name="sunglasses" size={26} />
             <span className="text-sm font-medium">Admin</span>
           </Link>
         </div>
