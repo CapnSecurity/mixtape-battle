@@ -11,6 +11,8 @@ rules:
         - "app/api/**/route.ts"
       exclude:
         - "app/api/auth/signup/**"
+        # Unauthenticated by design (no session to ride); abuse is limited by IP and per-account throttles
+        - "app/api/auth/forgot-password/**"
         - "app/api/invite/accept/**"
         - "app/api/csp-report/**"
     patterns:
