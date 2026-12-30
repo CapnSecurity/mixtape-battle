@@ -16,7 +16,10 @@ export async function middleware(req: NextRequest) {
     pathname.startsWith("/brand/") ||
     pathname === "/" ||
     pathname.startsWith("/login") ||
-    pathname.startsWith("/signup")
+    pathname.startsWith("/forgot-password") ||
+    pathname.startsWith("/signup") ||
+    // Reset links arrive logged out; the page itself validates the token and redirects otherwise
+    (pathname === "/settings" && req.nextUrl.searchParams.has("token"))
   ) {
     return NextResponse.next();
   }

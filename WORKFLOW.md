@@ -98,6 +98,8 @@ git commit -m "WIP"
 
 ## Testing Before Merge
 
+**Working rule: test locally, and if everything passes, ship it.** Run the checks below, open the PR, wait for CI, merge (which deploys to production) and verify the deploy, all without pausing for confirmation along the way. Only stop to explain when there is a question to answer or a problem to work out together, such as a failing check that is not clearly caused by the change.
+
 Locally, before opening the PR:
 
 ```powershell

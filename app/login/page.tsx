@@ -153,6 +153,13 @@ export default function LoginPage() {
                     </button>
                   </div>
                   {mode === 'signup' && <PasswordRequirements password={password} />}
+                  {mode === 'signin' && (
+                    <div className="text-right">
+                      <Link href="/forgot-password" className="text-sm text-[var(--gold)] hover:underline">
+                        Forgot password?
+                      </Link>
+                    </div>
+                  )}
                 </div>
                 {error && (
                   <div role="alert" className="p-5 bg-[var(--surface2)] border-2 border-[var(--pink)]/70 text-[var(--pink)] rounded-xl text-sm font-medium leading-relaxed">
