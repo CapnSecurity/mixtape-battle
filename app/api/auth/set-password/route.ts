@@ -9,6 +9,7 @@ import { sanitizeError, logError, ErrorMessages } from "@/lib/error-handler";
 import { verifyCsrfToken, csrfErrorResponse } from "@/lib/csrf";
 import { logAuthEvent } from "@/lib/auth-log";
 import { findUserByEmail } from "@/lib/find-user";
+import { sendPasswordChangedEmail } from "@/lib/password-reset";
 import { readJsonObject, isCleanString } from "@/lib/http";
 
 export async function POST(req: NextRequest) {
@@ -132,6 +133,9 @@ export async function POST(req: NextRequest) {
       headers: req.headers,
       meta: { method: resetToken ? "reset_link" : "session" },
     });
+
+    // Best effort: a mail failure must not undo or fail a password change that already succeeded.
+    sendPasswordChangedEmail(userEmail).catch((err) => logError('[SET-PASSWORD] confirmation email', err));
     return NextResponse.json({ success: true });
   } catch (error: any) {
     logError('[SET-PASSWORD]', error);

@@ -13,11 +13,8 @@ export async function createPasswordResetToken(email: string): Promise<string> {
   return token;
 }
 
-export async function sendPasswordResetEmail(to: string, token: string): Promise<void> {
-  const baseUrl = process.env.NEXTAUTH_URL || 'http://localhost:3000';
-  const resetUrl = `${baseUrl}/settings?token=${token}`;
-
-  const transporter = nodemailer.createTransport({
+function createTransporter() {
+  return nodemailer.createTransport({
     host: process.env.EMAIL_SERVER_HOST,
     port: Number(process.env.EMAIL_SERVER_PORT),
     secure: Number(process.env.EMAIL_SERVER_PORT) === 465,
@@ -26,6 +23,34 @@ export async function sendPasswordResetEmail(to: string, token: string): Promise
       ? { user: process.env.EMAIL_SERVER_USER, pass: process.env.EMAIL_SERVER_PASSWORD }
       : undefined,
   });
+}
+
+/** Tells the account owner their password changed so an unexpected change is noticed quickly. */
+export async function sendPasswordChangedEmail(to: string): Promise<void> {
+  const baseUrl = process.env.NEXTAUTH_URL || 'http://localhost:3000';
+  const forgotUrl = `${baseUrl}/forgot-password`;
+
+  await createTransporter().sendMail({
+    from: process.env.EMAIL_FROM,
+    to,
+    subject: 'Your Password Was Changed - The Mixtape Band Manager',
+    text: `The password for your The Mixtape Band Manager account was just changed.\n\nIf this was you, no further action is needed. If it wasn't, reset your password right away: ${forgotUrl}`,
+    html: `
+      <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto;">
+        <h2 style="color: #1a1a1a;">Your Password Was Changed</h2>
+        <p>The password for your <strong>The Mixtape Band Manager</strong> account was just changed.</p>
+        <p>If this was you, no further action is needed.</p>
+        <p style="color: #b91c1c;"><strong>If it wasn't you,</strong> <a href="${forgotUrl}">reset your password right away</a> and contact your band admin.</p>
+      </div>
+    `,
+  });
+}
+
+export async function sendPasswordResetEmail(to: string, token: string): Promise<void> {
+  const baseUrl = process.env.NEXTAUTH_URL || 'http://localhost:3000';
+  const resetUrl = `${baseUrl}/settings?token=${token}`;
+
+  const transporter = createTransporter();
 
   await transporter.sendMail({
     from: process.env.EMAIL_FROM,
