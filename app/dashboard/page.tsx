@@ -10,13 +10,11 @@ export default function DashboardPage() {
   const displayName = rawName.replace(/(^|[\s._-])(\p{L})/gu, (_, sep: string, ch: string) => sep + ch.toUpperCase());
 
   return (
-    <div className="min-h-screen px-6 pt-[30vh] pb-16">
+    <div className="min-h-screen px-6 pt-[max(21vw,30vh)] pb-16">
       <div className="max-w-4xl mx-auto">
-        {/* Header: the artwork behind the page carries the site title */}
-        <div className="text-center mb-12">
-          <h1 className="text-5xl md:text-6xl font-bold text-[var(--text)] drop-shadow-[0_2px_12px_rgba(0,0,0,0.8)]">
-            Welcome back, {displayName}
-          </h1>
+        {/* Welcome line only: the artwork behind the page carries the site title */}
+        <div className="text-center mb-10 text-3xl md:text-4xl font-semibold text-white [text-shadow:0_2px_10px_rgba(0,0,0,0.9)]">
+          Welcome back, {displayName}
         </div>
 
         {/* Menu Grid */}

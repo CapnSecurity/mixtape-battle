@@ -8,7 +8,7 @@ type AuthShellProps = {
 // so content starts below it.
 export default function AuthShell({ children }: AuthShellProps) {
   return (
-    <div className="min-h-screen text-[var(--text)] flex items-start justify-center px-6 pt-[30vh] pb-10">
+    <div className="min-h-screen text-[var(--text)] flex items-start justify-center px-6 pt-[max(21vw,30vh)] pb-10">
       {children}
     </div>
   );
