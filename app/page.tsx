@@ -5,13 +5,13 @@ export default async function Home() {
   return (
     <div className="min-h-screen text-[var(--text)]">
       {/* Hero Section: the artwork behind the page carries the title, so content starts below it */}
-      <section className="pt-[30vh] pb-24 px-4 md:px-8">
+      <section className="pt-[max(21vw,30vh)] pb-24 px-4 md:px-8">
         <div className="max-w-4xl mx-auto">
           <div className="text-center">
-            <p className="text-3xl md:text-4xl font-semibold text-[var(--text)] mb-3 drop-shadow-lg">
+            <p className="text-3xl md:text-4xl font-semibold text-white! mb-3 [text-shadow:0_2px_10px_rgba(0,0,0,0.9)]">
               Collaborate. Learn. Perform.
             </p>
-            <p className="text-lg text-[var(--muted)] mb-12 max-w-2xl mx-auto leading-relaxed">
+            <p className="text-lg text-white! mb-12 max-w-2xl mx-auto leading-relaxed [text-shadow:0_2px_8px_rgba(0,0,0,0.9)]">
               Everything your band needs in one place: the song library, setlists and practice tracking.
             </p>
 
