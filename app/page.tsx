@@ -3,7 +3,7 @@ import Button from "@/src/components/ui/Button";
 
 export default async function Home() {
   return (
-    <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
+    <div className="min-h-screen text-[var(--text)]">
       {/* Hero Section */}
       <section className="py-24 px-4 md:px-8">
         <div className="max-w-4xl mx-auto">

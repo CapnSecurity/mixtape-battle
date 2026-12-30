@@ -72,7 +72,7 @@ export default function AddSongPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[var(--bg)] py-12 px-4">
+    <div className="min-h-screen py-12 px-4">
       <div className="max-w-2xl mx-auto">
         {/* Back Link */}
         <Link

@@ -1,6 +1,6 @@
 :root {
   --bg: #0b0f1d;
-  --surface: #12182b;
+  --surface: rgb(18 24 43 / 0.88); /* translucent so the site-wide background shows through cards */
   --surface2: #1b243f;
   --text: #f5f7ff;
   --muted: #a7b1cc;
