@@ -8,6 +8,7 @@ const SRC = {
   mixer: "/brand/icons/mixer.png",
   sunglasses: "/brand/icons/sunglasses.png",
   cube: "/brand/icons/cube.png",
+  crate: "/brand/icons/crate.png",
 } as const;
 
 export type ThemeIconName = keyof typeof SRC;
