@@ -8,7 +8,7 @@ export default function DashboardPage() {
   const { data: session } = useSession();
 
   return (
-    <div className="min-h-screen bg-[var(--bg)] px-6 py-16">
+    <div className="min-h-screen px-6 py-16">
       <div className="max-w-4xl mx-auto">
         {/* Header */}
         <div className="text-center mb-16">

@@ -167,14 +167,14 @@ export default function SongBrowser() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[var(--bg)] py-16 px-4 flex items-center justify-center">
+      <div className="min-h-screen py-16 px-4 flex items-center justify-center">
         <p className="text-[var(--muted)] text-lg">Loading songs...</p>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[var(--bg)] py-20 px-4 md:px-8 text-[var(--text)]">
+    <div className="min-h-screen py-20 px-4 md:px-8 text-[var(--text)]">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="mb-16">

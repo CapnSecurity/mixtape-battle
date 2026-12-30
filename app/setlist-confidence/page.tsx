@@ -90,7 +90,7 @@ export default async function SetlistConfidencePage() {
     .slice(0, 20);
 
   return (
-    <div className="min-h-screen py-12 px-4 bg-[var(--bg)] text-[var(--text)]">
+    <div className="min-h-screen py-12 px-4 text-[var(--text)]">
       <div className="max-w-6xl mx-auto">
         {/* Header */}
         <div className="text-center mb-12">

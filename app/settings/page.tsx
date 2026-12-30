@@ -188,7 +188,7 @@ function SettingsContent() {
   };
 
   return (
-    <div className="min-h-screen bg-[var(--bg)] px-6 py-16">
+    <div className="min-h-screen px-6 py-16">
       <div className="max-w-2xl mx-auto">
         {/* Header */}
         <div className="text-center mb-12">
@@ -360,7 +360,7 @@ function SettingsContent() {
 
 export default function SettingsPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[var(--bg)] flex items-center justify-center"><div className="text-[var(--muted)]">Loading...</div></div>}>
+    <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><div className="text-[var(--muted)]">Loading...</div></div>}>
       <SettingsContent />
     </Suspense>
   );
