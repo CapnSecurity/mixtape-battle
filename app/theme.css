@@ -10,4 +10,7 @@
   --shadow: 0 20px 60px rgba(11, 15, 29, 0.45);
   --overlay: rgba(11, 15, 29, 0.25);
   --overlay-strong: rgba(11, 15, 29, 0.75);
+  /* Space the artwork's title takes at the top of the page. The artwork is fitted to the window
+     (see app/layout-content.tsx): its height is the smaller of the visible height and 2/3 of the width. */
+  --hero-offset: calc(min(100vh - 4rem, 66.667vw) * 0.34);
 }
