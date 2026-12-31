@@ -11,20 +11,20 @@ const TILES: Tile[] = [
 ];
 
 const TILE_CLASS =
-  "block h-full p-8 rounded-2xl border border-[var(--ring)]/30 bg-[var(--surface)]/90 shadow-[var(--shadow)]";
+  "block h-full p-5 rounded-2xl border border-[var(--ring)]/30 bg-[var(--surface)]/90 shadow-[var(--shadow)]";
 
 export default async function Home() {
   return (
     <div className="min-h-screen text-[var(--text)]">
       {/* The artwork behind the page carries the title, so the tiles start below it */}
-      <section className="pt-[max(21vw,30vh)] pb-24 px-4 md:px-8">
+      <section className="pt-[calc(var(--hero-offset)+0.5rem)] pb-10 px-4 md:px-8">
         <div className="max-w-6xl mx-auto grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {TILES.map((tile) => {
             const body = (
               <>
-                <ThemeIcon name={tile.icon} size={64} className="mb-4" />
-                <h3 className="text-2xl font-bold text-[var(--text)] mb-2">{tile.title}</h3>
-                <p className="text-[var(--muted)]">{tile.text}</p>
+                <ThemeIcon name={tile.icon} size={56} className="mb-2" />
+                <h3 className="text-xl font-bold text-[var(--text)] mb-1">{tile.title}</h3>
+                <p className="text-sm text-[var(--muted)]">{tile.text}</p>
               </>
             );
             return tile.href ? (

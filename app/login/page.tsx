@@ -90,9 +90,9 @@ export default function LoginPage() {
   return (
     <AuthShell>
       <div className="w-full max-w-xl">
-        <div className="p-10 sm:p-12 rounded-3xl border border-[var(--ring)]/30 bg-[var(--surface)]/90 shadow-[var(--shadow)] backdrop-blur-xl">
-          <div className="mb-10">
-            <h2 className="text-3xl font-bold text-[var(--text)] mb-4 flex items-center gap-3">
+        <div className="p-6 sm:p-8 rounded-3xl         border border-[var(--ring)]/30 bg-[var(--surface)]/90 shadow-[var(--shadow)] backdrop-blur-xl">
+          <div className="mb-5">
+            <h2 className="text-3xl font-bold text-[var(--text)] mb-2 flex items-center gap-3">
               {mode === 'signin' ? <FaSignInAlt className="text-[var(--gold)] text-2xl" /> : <FaUserPlus className="text-[var(--pink)] text-2xl" />}
               {mode === 'signin' ? 'Sign In' : 'Sign Up'}
             </h2>
@@ -102,8 +102,8 @@ export default function LoginPage() {
                 : 'Create an account with your email and a strong password.'}
             </p>
           </div>
-          <form onSubmit={submit} className="space-y-6">
-                <div className="space-y-3">
+          <form onSubmit={submit} className="space-y-4">
+                <div className="space-y-2">
                   <label htmlFor="email" className="block text-sm font-semibold text-[var(--text)] flex items-center gap-2">
                     <FaEnvelope className="text-[var(--gold)]" /> Email Address
                   </label>
@@ -120,7 +120,7 @@ export default function LoginPage() {
                     required
                   />
                 </div>
-                <div className="space-y-3">
+                <div className="space-y-2">
                   <label htmlFor="password" className="block text-sm font-semibold text-[var(--text)] flex items-center gap-2">
                     <FaLock className="text-[var(--gold)]" /> Password
                   </label>
@@ -177,11 +177,11 @@ export default function LoginPage() {
                   )}
                 </Button>
               </form>
-              <div className="mt-8 text-[var(--muted)] text-xs text-center space-y-1">
+              <div className="mt-4 text-[var(--muted)] text-xs text-center space-y-1">
                 <p>🔒 Passwords are securely encrypted and never shared.</p>
               </div>
           </div>
-        <div className="mt-12 text-center text-[var(--muted)] text-sm">
+        <div className="mt-4 text-center text-[var(--muted)] text-sm">
           <Link href="/" className="inline-flex items-center gap-2 hover:text-[var(--text)] transition font-medium">
             ← Back to Home
           </Link>
