@@ -39,7 +39,7 @@
     "postcss": "^8.5.35",
     "tailwindcss": "^4.1.18",
     "ts-node": "^10.9.2",
-    "tsx": "^4.23.16",
+    "tsx": "^4.23.18",
     "typescript": "5.9.3"
   },
   "prisma": {
