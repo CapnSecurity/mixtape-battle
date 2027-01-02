@@ -22,10 +22,10 @@
 
 ### Deploy & Repo Cleanup (follow-ups from 2026-12-18)
 - [x] Make `/api/health` a real health check: added to the public paths in `middleware.ts` and asserted in `scripts/smoke-test.mjs`
-- [ ] Add and enable the `main` branch ruleset (require PR + `All required checks`); steps in `docs/CI-AND-REVIEW.md` (no ruleset is active today)
+- [x] Added and enabled the `Protect main` ruleset (id 31077716): PR required, `All required checks` must pass and be up to date, no deletion or force pushes, no bypass; steps in `docs/CI-AND-REVIEW.md`
 - [x] Delete the retired `develop` branch (it had no commits that `main` lacked; it was at `c7004277`)
 - [x] Clean up Docker/self-hosted-runner leftovers: removed `QUICK_REFERENCE.md`, `SELF_HOSTED_RUNNER_SETUP.md`, `deploy.sh` (`deploy.ps1` was already gone)
-- [ ] Decide whether to delete `.github/workflows/deploy.yml` (disabled self-hosted-runner workflow that calls the missing `deploy.ps1`) and remove the runner registration
+- [x] Deleted `.github/workflows/deploy.yml`; no self-hosted runner is registered on the repo (the git-ignored local `actions-runner/` folder can be deleted from the machine)
 - [x] CodeQL `js/http-to-file-access` alerts #8-#10 dismissed as false positives (cache filename is restricted to `[a-z0-9-_]` under a fixed directory)
 
 ### High Impact / Short Time

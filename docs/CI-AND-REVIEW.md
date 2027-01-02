@@ -104,11 +104,10 @@ approval (section 4).
 
 ### c) The self-hosted runner
 
-`actions-runner/` is registered to this **public** repository and `deploy.yml` can run on it
-(`workflow_dispatch` only, currently offline). A self-hosted runner on a public repo can end up running
-attacker-controlled code if a workflow is ever triggered by a pull request. None of the new workflows use
-it. Recommendation: **remove the runner registration** (Settings → Actions → Runners) and delete
-`deploy.yml`, since Render auto-deploy replaced it; at minimum, leave it offline. Not changed here.
+The self-hosted runner path is retired: `deploy.yml` has been deleted and no runner is registered on the
+repository (checked with the Actions runners API). The local `actions-runner/` folder is git-ignored and
+can be deleted from your machine whenever you like. Never register a self-hosted runner on this **public**
+repository, because a workflow triggered by a pull request could run attacker-controlled code on it.
 
 ### d) Deploy gating
 
