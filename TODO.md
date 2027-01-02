@@ -20,6 +20,13 @@
 
 ## Backlog (Prioritized)
 
+### Deploy & Repo Cleanup (follow-ups from 2026-12-18)
+- [x] Make `/api/health` a real health check: added to the public paths in `middleware.ts` and asserted in `scripts/smoke-test.mjs`
+- [ ] Add and enable the `main` branch ruleset (require PR + `All required checks`); steps in `docs/CI-AND-REVIEW.md` (no ruleset is active today)
+- [ ] Delete the retired `develop` branch (101 commits behind `main`, last updated 2026-02-10) after confirming nothing on it is needed
+- [ ] Clean up remaining Docker/self-hosted-runner leftovers: `QUICK_REFERENCE.md`, `SELF_HOSTED_RUNNER_SETUP.md`, `deploy.ps1`, `deploy.sh` (production is on Render now)
+- [ ] CodeQL `js/http-to-file-access` alerts #8-#10 (MusicBrainz cache writes): dismiss as false positive/won't fix in GitHub (cache filename is already restricted to `[a-z0-9-_]`)
+
 ### High Impact / Short Time
 - [ ] Docker rootless mode (defer until cloud migration)
 - [ ] Add monitoring/logging service
