@@ -162,7 +162,7 @@ for (const [m, p] of [
   record(`unauthenticated ${m} ${p} is redirected to login`, r.status === 307 && (r.headers.get('location') || '').includes('/login'), String(r.status));
 }
 const health = await call('GET', '/api/health');
-info('GET /api/health unauthenticated', String(health.status));
+record('GET /api/health is public and reports ok', health.status === 200 && health.data?.status === 'ok', String(health.status));
 
 // ---- Account creation and login ----
 // Default (ALLOW_PUBLIC_SIGNUP unset): signup must be refused and accounts come from invites.
