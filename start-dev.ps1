@@ -75,11 +75,10 @@ if (-not $SkipRunner) {
                 }
             } else {
                 Write-Host "   ⚠ Runner not configured (run.cmd not found)" -ForegroundColor Yellow
-                Write-Host "   → See SELF_HOSTED_RUNNER_SETUP.md" -ForegroundColor Gray
             }
         } else {
             Write-Host "   ⚠ Runner not installed (actions-runner folder not found)" -ForegroundColor Yellow
-            Write-Host "   → See SELF_HOSTED_RUNNER_SETUP.md for setup instructions" -ForegroundColor Gray
+            Write-Host "   → Not needed: production deploys through Render (see CICD.md)" -ForegroundColor Gray
         }
     }
     Write-Host ""
