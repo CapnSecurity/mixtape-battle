@@ -63,7 +63,7 @@ If a change adds or renames a variable, update the Render environment **before**
 
 Merging to `main` is the deploy. Render builds the Docker image, then starts it with [scripts/start.sh](scripts/start.sh), which runs `prisma migrate deploy` before starting the app. If migrations fail the container exits and the deploy fails.
 
-The self-hosted-runner workflow ([deploy.yml](.github/workflows/deploy.yml)) is disabled (manual `workflow_dispatch` only) and is the last remnant of the retired Docker-on-a-Windows-box path; the old `deploy.ps1`, `deploy.sh`, `QUICK_REFERENCE.md` and `SELF_HOSTED_RUNNER_SETUP.md` have been removed.
+The old self-hosted-runner workflow (`deploy.yml`), `deploy.ps1`, `deploy.sh`, `QUICK_REFERENCE.md` and `SELF_HOSTED_RUNNER_SETUP.md` (the retired Docker-on-a-Windows-box path) have been removed.
 
 ## 6. Verify the deploy
 
